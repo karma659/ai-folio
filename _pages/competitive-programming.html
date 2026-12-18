@@ -1,0 +1,111 @@
+---
+layout: page
+title: coding
+permalink: /competitive-programming/
+nav: true
+nav_order: 4
+description: My competitive programming journey across online judges.
+---
+
+<link rel="stylesheet" href="{{ '/assets/css/competitive-programming.css' | relative_url }}" />
+
+<div class="coding-dashboard" id="coding-dashboard" data-source="{{ '/assets/data/competitive-programming.json' | relative_url }}">
+  <noscript><p>JavaScript is required to display the problem-solving dashboard.</p></noscript>
+  <p id="coding-status" class="coding-muted" role="status">Loading problem-solving statistics…</p>
+
+  <div id="coding-content" hidden>
+    <section class="coding-panel coding-overview" aria-label="Problem-solving overview">
+      <div>
+        <p class="coding-label">Problems solved</p>
+        <p class="coding-total" id="coding-total">—</p>
+        <p class="coding-muted" id="coding-coverage"></p>
+      </div>
+      <div class="coding-distribution">
+        <h2>By online judge</h2>
+        <div class="coding-segments" id="coding-segments" role="img" aria-label="Distribution of solved problems"></div>
+        <ul class="coding-legend" id="coding-legend"></ul>
+        <p class="coding-note" id="coding-updated"></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="coding-platforms-heading" class="coding-section">
+      <h2 id="coding-platforms-heading">Platforms</h2>
+      <div class="coding-platforms" id="coding-platforms"></div>
+    </section>
+
+    <section class="coding-panel coding-section" aria-labelledby="coding-activity-heading" id="coding-activity" hidden>
+      <div class="coding-section-heading">
+        <div>
+          <h2 id="coding-activity-heading">Solving activity</h2>
+          <p class="coding-muted" id="coding-activity-summary"></p>
+        </div>
+        <div class="coding-control">
+          <label for="coding-year">Year</label>
+          <select id="coding-year"></select>
+        </div>
+      </div>
+      <div class="coding-heatmap-scroll" tabindex="0" aria-label="Scrollable activity chart">
+        <div class="coding-heatmap" id="coding-heatmap" role="img"></div>
+      </div>
+      <div class="coding-heatmap-key" aria-label="Activity color scale from zero to six or more problems">
+        Less <span class="coding-day level-0"></span><span class="coding-day level-1"></span><span class="coding-day level-2"></span
+        ><span class="coding-day level-3"></span><span class="coding-day level-4"></span> More
+      </div>
+      <p class="coding-note" id="coding-activity-source"></p>
+    </section>
+
+    <section class="coding-panel coding-section" aria-labelledby="coding-problems-heading" id="coding-problems">
+      <div class="coding-section-heading">
+        <div>
+          <h2 id="coding-problems-heading">Solved problems</h2>
+          <p class="coding-muted" id="coding-results" aria-live="polite"></p>
+        </div>
+        <div class="coding-filters">
+          <div class="coding-control">
+            <label for="coding-filter">Platform</label>
+            <select id="coding-filter">
+              <option value="all">All platforms</option>
+            </select>
+          </div>
+          <div class="coding-control">
+            <label for="coding-search">Search problems</label>
+            <input id="coding-search" type="search" placeholder="Problem or topic" />
+          </div>
+        </div>
+      </div>
+      <div class="coding-table-scroll" id="coding-table-wrap">
+        <table class="coding-table">
+          <thead>
+            <tr>
+              <th scope="col">Problem</th>
+              <th scope="col">Platform</th>
+              <th scope="col">Rating</th>
+              <th scope="col">Accepted</th>
+            </tr>
+          </thead>
+          <tbody id="coding-rows"></tbody>
+        </table>
+      </div>
+      <p id="coding-empty" class="coding-empty" hidden></p>
+      <div class="coding-pagination" id="coding-pagination" hidden>
+        <button type="button" id="coding-prev">Previous</button>
+        <span id="coding-page"></span>
+        <button type="button" id="coding-next">Next</button>
+      </div>
+    </section>
+
+    <section class="coding-panel coding-archive" aria-label="Solution archive">
+      <div>
+        <h2>Solution archive</h2>
+        <p class="coding-muted">My C++ solutions for dynamic programming, graph traversal, search and other UVa problems.</p>
+      </div>
+      <a href="https://github.com/karma659/competetive">Browse on GitHub ↗</a>
+    </section>
+    <p class="coding-note coding-method">
+      Totals count distinct accepted problems per judge, including HackerRank’s Problem Solving badge. Activity and search use the problem-level
+      records available from each platform. Public data is refreshed daily.
+    </p>
+  </div>
+</div>
+
+<script defer src="{{ '/assets/js/competitive-programming.js' | relative_url }}"></script>

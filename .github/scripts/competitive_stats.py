@@ -1,0 +1,265 @@
+"""Build a public, static snapshot of unique accepted online-judge problems."""
+
+import argparse
+import json
+import re
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import quote, unquote
+
+import requests
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG = ROOT / "_data/competitive_profiles.json"
+OUTPUT = ROOT / "assets/data/competitive-programming.json"
+SESSION = requests.Session()
+SESSION.headers.update({"User-Agent": "CompetitiveProgrammingPortfolio/1.0"})
+PROFILE_URLS = {
+    "codeforces": "https://codeforces.com/profile/{}",
+    "codechef": "https://www.codechef.com/users/{}",
+    "cses": "https://cses.fi/problemset/user/{}/",
+    "uva": "https://uhunt.onlinejudge.org/id/{}",
+    "leetcode": "https://leetcode.com/u/{}/",
+    "atcoder": "https://atcoder.jp/users/{}",
+    "spoj": "https://www.spoj.com/users/{}/",
+    "hackerrank": "https://www.hackerrank.com/profile/{}",
+}
+
+
+def get(url, **kwargs):
+    response = SESSION.get(url, timeout=30, **kwargs)
+    response.raise_for_status()
+    return response
+
+
+def timestamp(seconds):
+    return datetime.fromtimestamp(int(seconds), timezone.utc).strftime("%Y-%m-%d")
+
+
+def today():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def problem(key, title, url=None, solved_at=None, **extra):
+    return {"id": str(key), "title": title, "url": url, "solved_at": solved_at, **extra}
+
+
+def unique(rows):
+    """Keep one row per judge problem ID, using its earliest known acceptance."""
+    result = {}
+    for row in rows:
+        key = row["id"]
+        date = row.get("solved_at")
+        if key not in result or (date and (not result[key].get("solved_at") or date < result[key]["solved_at"])):
+            result[key] = row
+    return sorted(result.values(), key=lambda row: (row.get("solved_at") or "", row["id"]), reverse=True)
+
+
+def codeforces(handle):
+    def api(method, **params):
+        payload = get(f"https://codeforces.com/api/{method}", params=params).json()
+        if payload.get("status") != "OK":
+            raise ValueError(payload.get("comment", "Codeforces API failed"))
+        return payload["result"]
+
+    rows = []
+    start = 1
+    while True:
+        submissions = api("user.status", handle=handle, **{"from": start, "count": 1000})
+        for submission in submissions:
+            task = submission["problem"]
+            if submission.get("verdict") != "OK":
+                continue
+            contest = task.get("contestId")
+            index = task["index"]
+            key = f"{contest}:{index}" if contest else f"{task.get('problemsetName', '')}:{task['name']}:{index}"
+            url = None
+            if contest:
+                section = "gym" if contest >= 100000 else "contest"
+                url = f"https://codeforces.com/{section}/{contest}/problem/{index}"
+            rows.append(problem(key, task["name"], url, timestamp(submission["creationTimeSeconds"]), rating=task.get("rating"), tags=task.get("tags", [])))
+        time.sleep(2.1)  # Codeforces permits one API request every two seconds.
+        if len(submissions) < 1000:
+            break
+        start += len(submissions)
+    rows = unique(rows)
+    result = {"count": len(rows), "problems": rows, "history": True}
+    try:
+        user = api("user.info", handles=handle)[0]
+        result.update(rating=user.get("rating"), max_rating=user.get("maxRating"), rank=user.get("rank"))
+    except (requests.RequestException, ValueError, KeyError, IndexError) as error:
+        print(f"Codeforces rating unavailable: {error}")
+    return result
+
+
+def codechef(handle):
+    soup = BeautifulSoup(get(PROFILE_URLS["codechef"].format(quote(handle))).text, "html.parser")
+    section = soup.select_one(".problems-solved")
+    if section is None:
+        raise ValueError("CodeChef solved-problem section unavailable")
+    count = re.search(r"Total Problems Solved\s*:\s*([\d,]+)", section.get_text(" ", strip=True), re.I)
+    if count is None:
+        raise ValueError("CodeChef solved-problem count unavailable")
+    rows = []
+    for link in section.select('a[href*="/problems/"]'):
+        match = re.search(r"/problems/([\w-]+)", link["href"])
+        if match:
+            key = match.group(1)
+            rows.append(problem(key, link.get_text(strip=True) or key, f"https://www.codechef.com/problems/{key}"))
+    # Current CodeChef profiles often list contest problem titles without URLs.
+    if not rows:
+        for group in section.select("div.content"):
+            heading = group.find("h5")
+            context = heading.get_text(" ", strip=True) if heading else ""
+            for label in group.select("p span[style]"):
+                title = label.get_text(" ", strip=True)
+                if title:
+                    rows.append(problem(title.casefold(), title, tags=[context] if context else []))
+    result = {"count": int(count.group(1).replace(",", "")), "problems": unique(rows), "history": False}
+    rating = soup.select_one(".rating-number")
+    if rating and rating.get_text(strip=True).isdigit():
+        result["rating"] = int(rating.get_text(strip=True))
+    return result
+
+
+def uva(handle):
+    base = "https://uhunt.onlinejudge.org/api"
+    uid = int(handle) if handle.isdigit() else int(get(f"{base}/uname2uid/{quote(handle)}").json())
+    if uid <= 0:
+        raise ValueError("UVa username not found")
+    user = get(f"{base}/subs-user/{uid}").json()
+    catalog = {row[0]: (row[1], row[2]) for row in get(f"{base}/p").json()}
+    rows = []
+    for submission in user["subs"]:
+        if submission[2] != 90:
+            continue
+        pid = submission[1]
+        number, title = catalog.get(pid, (None, f"Problem {pid}"))
+        url = f"https://onlinejudge.org/external/{number // 100}/{number}.pdf" if number else None
+        rows.append(problem(pid, f"{number} · {title}" if number else title, url, timestamp(submission[4])))
+    rows = unique(rows)
+    return {"count": len(rows), "problems": rows, "history": True, "url": PROFILE_URLS["uva"].format(uid)}
+
+
+def atcoder(handle):
+    base = "https://kenkoooo.com/atcoder"
+    catalog = {row["id"]: row for row in get(f"{base}/resources/problems.json").json()}
+    rows = []
+    cursor = 0
+    while True:
+        batch = get(f"{base}/atcoder-api/v3/user/submissions", params={"user": handle, "from_second": cursor}).json()
+        if not batch:
+            break
+        for submission in batch:
+            if submission["result"] != "AC":
+                continue
+            key = submission["problem_id"]
+            title = catalog.get(key, {}).get("title") or key
+            rows.append(problem(key, title, f"https://atcoder.jp/contests/{submission['contest_id']}/tasks/{key}", timestamp(submission["epoch_second"])))
+        last_second = max(row["epoch_second"] for row in batch)
+        if last_second <= cursor:
+            raise ValueError("AtCoder submission pagination did not advance")
+        if len(batch) < 500:
+            break
+        cursor = last_second  # Include the boundary second to avoid dropping submissions.
+        time.sleep(1)
+    rows = unique(rows)
+    return {"count": len(rows), "problems": rows, "history": True}
+
+
+def leetcode(handle):
+    query = """query portfolio($username: String!) {
+      matchedUser(username: $username) { submitStatsGlobal { acSubmissionNum { difficulty count } } }
+      recentAcSubmissionList(username: $username, limit: 20) { title titleSlug timestamp }
+    }"""
+    response = SESSION.post("https://leetcode.com/graphql/", json={"query": query, "variables": {"username": handle}}, headers={"Referer": PROFILE_URLS["leetcode"].format(quote(handle))}, timeout=30)
+    response.raise_for_status()
+    data = response.json()["data"]
+    count = next(row["count"] for row in data["matchedUser"]["submitStatsGlobal"]["acSubmissionNum"] if row["difficulty"] == "All")
+    rows = [problem(row["titleSlug"], row["title"], f"https://leetcode.com/problems/{row['titleSlug']}/", timestamp(row["timestamp"])) for row in data.get("recentAcSubmissionList", [])]
+    return {"count": count, "problems": unique(rows), "history": False}
+
+
+def hackerrank(handle):
+    soup = BeautifulSoup(get(PROFILE_URLS["hackerrank"].format(quote(handle))).text, "html.parser")
+    initial = soup.select_one("script#initialData")
+    if not initial or not initial.string:
+        raise ValueError("HackerRank profile data unavailable")
+    data = json.loads(unquote(initial.string.strip()))
+    profiles = data["community"]["viewProfiles"]
+    badges = profiles[handle]["badges"]
+    badge = next(row for row in badges if row["badge_type"] == "problem-solving")
+    return {"count": badge["solved"], "problems": [], "history": False, "scope": "Problem Solving badge"}
+
+
+def manual(profile):
+    rows = unique(profile.get("problems", []))
+    count = profile.get("solved_count")
+    if count is None and rows:
+        count = len(rows)
+    if count is None:
+        return None
+    if isinstance(count, bool) or not isinstance(count, int) or count < len(rows):
+        raise ValueError(f"Invalid manual count for {profile['name']}")
+    return {"count": count, "problems": rows, "history": False, "status": "manual", "updated_at": profile.get("as_of")}
+
+
+ADAPTERS = {"codeforces": codeforces, "codechef": codechef, "uva": uva, "atcoder": atcoder, "leetcode": leetcode, "hackerrank": hackerrank}
+
+
+def snapshot(profile, previous, offline=False):
+    judge = profile["id"]
+    handle = str(profile.get("handle") or "").strip()
+    url_template = PROFILE_URLS.get(judge)
+    url = profile.get("url") or (url_template.format(quote(handle)) if handle and url_template and (judge not in {"uva", "cses"} or handle.isdigit()) else None)
+    base = {"id": judge, "name": profile["name"], "handle": handle, "url": url, "count": None, "problems": [], "history": False}
+    fallback = manual(profile)
+    if not handle:
+        return {**base, **(fallback or {"status": "unconfigured"})}
+    if judge not in ADAPTERS:
+        return {**base, **(fallback or {"status": "manual_required"})}
+    if offline:
+        return {**base, **(fallback or {"status": "unavailable"})}
+    try:
+        data = ADAPTERS[judge](handle)
+        if data["count"] < len(data["problems"]):
+            raise ValueError("Problem list exceeds total")
+        return {**base, **data, "status": "fresh", "updated_at": today()}
+    except (requests.RequestException, ValueError, TypeError, KeyError, IndexError, StopIteration) as error:
+        print(f"{profile['name']} sync failed: {error}")
+        if previous and previous.get("handle") == handle and previous.get("count") is not None:
+            return {**base, **previous, "name": profile["name"], "status": "stale"}
+        if fallback:
+            return {**base, **fallback}
+        return {**base, "status": "unavailable"}
+
+
+def read_previous(path):
+    if path and path.is_file():
+        try:
+            return {row["id"]: row for row in json.loads(path.read_text())["platforms"]}
+        except (ValueError, TypeError, KeyError) as error:
+            print(f"Ignoring invalid previous snapshot {path}: {error}")
+    return {}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--previous", type=Path)
+    parser.add_argument("--offline", action="store_true", help="Build using explicitly configured manual records only.")
+    args = parser.parse_args()
+    previous = read_previous(OUTPUT)
+    for judge, candidate in read_previous(args.previous).items():
+        existing = previous.get(judge, {})
+        if (candidate.get("updated_at") or "") >= (existing.get("updated_at") or ""):
+            previous[judge] = candidate
+    profiles = json.loads(CONFIG.read_text())
+    data = {"platforms": [snapshot(profile, previous.get(profile["id"]), args.offline) for profile in profiles]}
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()

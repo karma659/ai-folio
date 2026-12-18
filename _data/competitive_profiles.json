@@ -1,0 +1,42 @@
+[
+  {
+    "id": "codeforces",
+    "name": "Codeforces",
+    "handle": "karmakarakash659"
+  },
+  {
+    "id": "codechef",
+    "name": "CodeChef",
+    "handle": "karma659"
+  },
+  {
+    "id": "cses",
+    "name": "CSES",
+    "handle": ""
+  },
+  {
+    "id": "uva",
+    "name": "UVa",
+    "handle": ""
+  },
+  {
+    "id": "leetcode",
+    "name": "LeetCode",
+    "handle": ""
+  },
+  {
+    "id": "atcoder",
+    "name": "AtCoder",
+    "handle": ""
+  },
+  {
+    "id": "spoj",
+    "name": "SPOJ",
+    "handle": ""
+  },
+  {
+    "id": "hackerrank",
+    "name": "HackerRank",
+    "handle": "karmakarakash659"
+  }
+]
