@@ -13,13 +13,7 @@
           "url": "https://codeforces.com/contest/1632/problem/C",
           "solved_at": "2022-04-16",
           "rating": 1600,
-          "tags": [
-            "binary search",
-            "bitmasks",
-            "brute force",
-            "dp",
-            "math"
-          ]
+          "tags": ["binary search", "bitmasks", "brute force", "dp", "math"]
         },
         {
           "id": "550:A",
@@ -27,13 +21,7 @@
           "url": "https://codeforces.com/contest/550/problem/A",
           "solved_at": "2022-04-15",
           "rating": 1500,
-          "tags": [
-            "brute force",
-            "dp",
-            "greedy",
-            "implementation",
-            "strings"
-          ]
+          "tags": ["brute force", "dp", "greedy", "implementation", "strings"]
         },
         {
           "id": "455:A",
@@ -41,9 +29,7 @@
           "url": "https://codeforces.com/contest/455/problem/A",
           "solved_at": "2022-04-15",
           "rating": 1500,
-          "tags": [
-            "dp"
-          ]
+          "tags": ["dp"]
         },
         {
           "id": "431:C",
@@ -51,11 +37,7 @@
           "url": "https://codeforces.com/contest/431/problem/C",
           "solved_at": "2022-04-15",
           "rating": 1600,
-          "tags": [
-            "dp",
-            "implementation",
-            "trees"
-          ]
+          "tags": ["dp", "implementation", "trees"]
         },
         {
           "id": "1343:C",
@@ -63,11 +45,7 @@
           "url": "https://codeforces.com/contest/1343/problem/C",
           "solved_at": "2021-04-22",
           "rating": 1200,
-          "tags": [
-            "dp",
-            "greedy",
-            "two pointers"
-          ]
+          "tags": ["dp", "greedy", "two pointers"]
         },
         {
           "id": "1343:B",
@@ -75,10 +53,7 @@
           "url": "https://codeforces.com/contest/1343/problem/B",
           "solved_at": "2021-04-22",
           "rating": 800,
-          "tags": [
-            "constructive algorithms",
-            "math"
-          ]
+          "tags": ["constructive algorithms", "math"]
         },
         {
           "id": "1343:A",
@@ -86,10 +61,7 @@
           "url": "https://codeforces.com/contest/1343/problem/A",
           "solved_at": "2021-04-22",
           "rating": 900,
-          "tags": [
-            "brute force",
-            "math"
-          ]
+          "tags": ["brute force", "math"]
         },
         {
           "id": "1324:C",
@@ -97,13 +69,7 @@
           "url": "https://codeforces.com/contest/1324/problem/C",
           "solved_at": "2021-04-20",
           "rating": 1100,
-          "tags": [
-            "binary search",
-            "data structures",
-            "dfs and similar",
-            "greedy",
-            "implementation"
-          ]
+          "tags": ["binary search", "data structures", "dfs and similar", "greedy", "implementation"]
         },
         {
           "id": "1324:B",
@@ -111,10 +77,7 @@
           "url": "https://codeforces.com/contest/1324/problem/B",
           "solved_at": "2021-04-20",
           "rating": 1100,
-          "tags": [
-            "brute force",
-            "strings"
-          ]
+          "tags": ["brute force", "strings"]
         },
         {
           "id": "1324:A",
@@ -122,10 +85,7 @@
           "url": "https://codeforces.com/contest/1324/problem/A",
           "solved_at": "2021-04-20",
           "rating": 900,
-          "tags": [
-            "implementation",
-            "number theory"
-          ]
+          "tags": ["implementation", "number theory"]
         },
         {
           "id": "1514:A",
@@ -133,10 +93,7 @@
           "url": "https://codeforces.com/contest/1514/problem/A",
           "solved_at": "2021-04-19",
           "rating": 800,
-          "tags": [
-            "math",
-            "number theory"
-          ]
+          "tags": ["math", "number theory"]
         },
         {
           "id": "1512:B",
@@ -144,9 +101,7 @@
           "url": "https://codeforces.com/contest/1512/problem/B",
           "solved_at": "2021-04-10",
           "rating": 800,
-          "tags": [
-            "implementation"
-          ]
+          "tags": ["implementation"]
         },
         {
           "id": "1512:A",
@@ -154,10 +109,7 @@
           "url": "https://codeforces.com/contest/1512/problem/A",
           "solved_at": "2021-04-10",
           "rating": 800,
-          "tags": [
-            "brute force",
-            "implementation"
-          ]
+          "tags": ["brute force", "implementation"]
         },
         {
           "id": "4:A",
@@ -165,10 +117,7 @@
           "url": "https://codeforces.com/contest/4/problem/A",
           "solved_at": "2020-09-06",
           "rating": 800,
-          "tags": [
-            "brute force",
-            "math"
-          ]
+          "tags": ["brute force", "math"]
         },
         {
           "id": "1:A",
@@ -176,9 +125,7 @@
           "url": "https://codeforces.com/contest/1/problem/A",
           "solved_at": "2020-09-06",
           "rating": 1000,
-          "tags": [
-            "math"
-          ]
+          "tags": ["math"]
         },
         {
           "id": "1348:A",
@@ -186,10 +133,7 @@
           "url": "https://codeforces.com/contest/1348/problem/A",
           "solved_at": "2020-05-01",
           "rating": 800,
-          "tags": [
-            "greedy",
-            "math"
-          ]
+          "tags": ["greedy", "math"]
         }
       ],
       "history": true,
@@ -211,513 +155,399 @@
           "title": "Zero Ones Equal One Zeros",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Lunchtime 2022 Division 3 (Rated)"
-          ]
+          "tags": ["June Lunchtime 2022 Division 3 (Rated)"]
         },
         {
           "id": "xxoorr",
           "title": "XxOoRr",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "July Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["July Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "xor-ored",
           "title": "XOR-ORED",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "July Cook-Off 2021 Division 2"
-          ]
+          "tags": ["July Cook-Off 2021 Division 2"]
         },
         {
           "id": "xor folding",
           "title": "XOR Folding",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Cook-Off 2021 Division 3"
-          ]
+          "tags": ["June Cook-Off 2021 Division 3"]
         },
         {
           "id": "too many floors",
           "title": "Too many Floors",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Lunchtime 2022 Division 3 (Rated)"
-          ]
+          "tags": ["June Lunchtime 2022 Division 3 (Rated)"]
         },
         {
           "id": "the wave",
           "title": "The Wave",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Cook-Off 2021 Division 3"
-          ]
+          "tags": ["June Cook-Off 2021 Division 3"]
         },
         {
           "id": "the old saint and three questions",
           "title": "The Old Saint And Three Questions",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "AlgoManiac - Code For Future Division 2 (Unrated)"
-          ]
+          "tags": ["AlgoManiac - Code For Future Division 2 (Unrated)"]
         },
         {
           "id": "split the str ing",
           "title": "Split the Str Ing",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "October Cook-Off 2020 Division 2"
-          ]
+          "tags": ["October Cook-Off 2020 Division 2"]
         },
         {
           "id": "split n",
           "title": "Split N",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 51 Division 2 (Rated)"
-          ]
+          "tags": ["Starters 51 Division 2 (Rated)"]
         },
         {
           "id": "special triplets",
           "title": "Special Triplets",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "August Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["August Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "simple xor",
           "title": "Simple XOR",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Cook-Off 2022 Division 3 (Rated)"
-          ]
+          "tags": ["June Cook-Off 2022 Division 3 (Rated)"]
         },
         {
           "id": "say no to drugs",
           "title": "Say No To Drugs",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "AlgoManiac - Code For Future Division 2 (Unrated)"
-          ]
+          "tags": ["AlgoManiac - Code For Future Division 2 (Unrated)"]
         },
         {
           "id": "richie rich",
           "title": "Richie Rich",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Lunchtime 2021 Division 3"
-          ]
+          "tags": ["June Lunchtime 2021 Division 3"]
         },
         {
           "id": "relativity",
           "title": "Relativity",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "July Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["July Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "problem difficulties",
           "title": "Problem Difficulties",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "August Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["August Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "path parity",
           "title": "Path Parity",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 41 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 41 Division 3 (Rated)"]
         },
         {
           "id": "palindromes not allowed",
           "title": "Palindromes Not Allowed",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "January Cook-Off 2022 Division 2"
-          ]
+          "tags": ["January Cook-Off 2022 Division 2"]
         },
         {
           "id": "optimal denomination",
           "title": "Optimal Denomination",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "July Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["July Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "olympics ranking",
           "title": "Olympics Ranking",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "August Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["August Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "minimum or maximum",
           "title": "Minimum or Maximum",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 42 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 42 Division 3 (Rated)"]
         },
         {
           "id": "minimum number of flips",
           "title": "Minimum number of Flips",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 42 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 42 Division 3 (Rated)"]
         },
         {
           "id": "merged lis",
           "title": "Merged LIS",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "January Cook-Off 2022 Division 2"
-          ]
+          "tags": ["January Cook-Off 2022 Division 2"]
         },
         {
           "id": "mean maximization",
           "title": "Mean Maximization",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "January Cook-Off 2022 Division 2"
-          ]
+          "tags": ["January Cook-Off 2022 Division 2"]
         },
         {
           "id": "maximum production",
           "title": "Maximum Production",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "July Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["July Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "maximum or minimum",
           "title": "Maximum OR Minimum",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 37 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 37 Division 3 (Rated)"]
         },
         {
           "id": "laptop recommendation",
           "title": "Laptop Recommendation",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 37 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 37 Division 3 (Rated)"]
         },
         {
           "id": "k path query",
           "title": "K Path Query",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "July Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["July Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "joining date",
           "title": "Joining Date",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 43 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 43 Division 3 (Rated)"]
         },
         {
           "id": "is this priority or parity!",
           "title": "Is this priority or parity!",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 41 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 41 Division 3 (Rated)"]
         },
         {
           "id": "infernos",
           "title": "Infernos",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 37 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 37 Division 3 (Rated)"]
         },
         {
           "id": "icpc balloons",
           "title": "ICPC Balloons",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Cook-Off 2021 Division 3"
-          ]
+          "tags": ["June Cook-Off 2021 Division 3"]
         },
         {
           "id": "how many maximums",
           "title": "How Many Maximums",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 42 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 42 Division 3 (Rated)"]
         },
         {
           "id": "first and last",
           "title": "First and Last",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Cook-Off 2022 Division 3 (Rated)"
-          ]
+          "tags": ["June Cook-Off 2022 Division 3 (Rated)"]
         },
         {
           "id": "even subset xor",
           "title": "Even Subset Xor",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "CodeChef Starters 22 Division 2 (Rated)"
-          ]
+          "tags": ["CodeChef Starters 22 Division 2 (Rated)"]
         },
         {
           "id": "equal lis",
           "title": "Equal LIS",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "CodeChef Starters 22 Division 2 (Rated)"
-          ]
+          "tags": ["CodeChef Starters 22 Division 2 (Rated)"]
         },
         {
           "id": "equal integers",
           "title": "Equal Integers",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 41 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 41 Division 3 (Rated)"]
         },
         {
           "id": "equal by xoring",
           "title": "Equal by XORing",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Lunchtime 2022 Division 3 (Rated)"
-          ]
+          "tags": ["June Lunchtime 2022 Division 3 (Rated)"]
         },
         {
           "id": "dna storage",
           "title": "DNA Storage",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 43 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 43 Division 3 (Rated)"]
         },
         {
           "id": "divisible by 3",
           "title": "Divisible by 3",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 42 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 42 Division 3 (Rated)"]
         },
         {
           "id": "distinct palindrome",
           "title": "Distinct Palindrome",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 43 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 43 Division 3 (Rated)"]
         },
         {
           "id": "different medians",
           "title": "Different Medians",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 51 Division 2 (Rated)"
-          ]
+          "tags": ["Starters 51 Division 2 (Rated)"]
         },
         {
           "id": "determine the winner",
           "title": "Determine the Winner",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 41 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 41 Division 3 (Rated)"]
         },
         {
           "id": "decreasing srrnmieeda",
           "title": "Decreasing Srrnmieeda",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "October Cook-Off 2020 Division 2"
-          ]
+          "tags": ["October Cook-Off 2020 Division 2"]
         },
         {
           "id": "chefland visa",
           "title": "Chefland Visa",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Cook-Off 2021 Division 3"
-          ]
+          "tags": ["June Cook-Off 2021 Division 3"]
         },
         {
           "id": "chef wars - return of the jedi",
           "title": "Chef Wars - Return of the Jedi",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "August Challenge 2020 Division 2"
-          ]
+          "tags": ["August Challenge 2020 Division 2"]
         },
         {
           "id": "chef vs bharat",
           "title": "Chef vs Bharat",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "July Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["July Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "chef and linear chess",
           "title": "Chef and Linear Chess",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "August Challenge 2020 Division 2"
-          ]
+          "tags": ["August Challenge 2020 Division 2"]
         },
         {
           "id": "chef and bulb invention",
           "title": "Chef and Bulb Invention",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "August Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["August Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "chef & cook game",
           "title": "Chef & Cook Game",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 51 Division 2 (Rated)"
-          ]
+          "tags": ["Starters 51 Division 2 (Rated)"]
         },
         {
           "id": "break the stick",
           "title": "Break the Stick",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "June Cook-Off 2022 Division 3 (Rated)"
-          ]
+          "tags": ["June Cook-Off 2022 Division 3 (Rated)"]
         },
         {
           "id": "beat the average",
           "title": "Beat the Average",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 37 Division 3 (Rated)"
-          ]
+          "tags": ["Starters 37 Division 3 (Rated)"]
         },
         {
           "id": "array filling",
           "title": "Array Filling",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "August Challenge 2021 Division 3 (Rated)"
-          ]
+          "tags": ["August Challenge 2021 Division 3 (Rated)"]
         },
         {
           "id": "another card game problem",
           "title": "Another Card Game Problem",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "August Challenge 2020 Division 2"
-          ]
+          "tags": ["August Challenge 2020 Division 2"]
         },
         {
           "id": "an interesting sequence",
           "title": "An Interesting Sequence",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "CodeChef Starters 22 Division 2 (Rated)"
-          ]
+          "tags": ["CodeChef Starters 22 Division 2 (Rated)"]
         },
         {
           "id": "adjacent xors",
           "title": "Adjacent Xors",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "Starters 51 Division 2 (Rated)"
-          ]
+          "tags": ["Starters 51 Division 2 (Rated)"]
         },
         {
           "id": "ada and dishes",
           "title": "Ada and Dishes",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "November Challenge 2020 Division 2"
-          ]
+          "tags": ["November Challenge 2020 Division 2"]
         },
         {
           "id": "a problem on sticks",
           "title": "A Problem on Sticks",
           "url": null,
           "solved_at": null,
-          "tags": [
-            "September Challenge 2020 Division 2"
-          ]
+          "tags": ["September Challenge 2020 Division 2"]
         }
       ],
       "history": false,
