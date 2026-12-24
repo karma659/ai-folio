@@ -100,7 +100,6 @@
       }
       if (p.scope) card.append(element("p", "coding-platform-meta", p.scope));
       if (p.updated_at) card.append(element("p", "coding-note", `Updated ${date(p.updated_at)}`));
-      if (p.id === "uva" && p.count === null) card.append(element("p", "coding-note", "Solution archive linked below."));
       byId("platforms").append(card);
       const option = element("option", "", p.name);
       option.value = p.id;
