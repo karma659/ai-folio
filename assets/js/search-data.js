@@ -30,6 +30,13 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/ai-folio/projects/";
           },
+        },{id: "nav-coding",
+          title: "coding",
+          description: "My competitive programming journey across online judges.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/ai-folio/competitive-programming/";
+          },
         },{id: "books-the-godfather",
           title: 'The Godfather',
           description: "",
