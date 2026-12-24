@@ -626,12 +626,25 @@
     {
       "id": "leetcode",
       "name": "LeetCode",
-      "handle": "",
-      "url": null,
-      "count": null,
+      "handle": "captainjacksparrow",
+      "url": "https://leetcode.com/u/captainjacksparrow/",
+      "count": 3,
       "problems": [],
       "history": false,
-      "status": "unconfigured"
+      "rating_series": [
+        {
+          "name": "LeetCode",
+          "points": []
+        }
+      ],
+      "status": "fresh",
+      "updated_at": "2026-12-24T11:56:09+00:00",
+      "count_history": [
+        {
+          "date": "2026-12-24",
+          "count": 3
+        }
+      ]
     },
     {
       "id": "atcoder",
