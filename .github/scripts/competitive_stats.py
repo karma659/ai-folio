@@ -238,13 +238,35 @@ def leetcode(handle):
     query = """query portfolio($username: String!) {
       matchedUser(username: $username) { submitStatsGlobal { acSubmissionNum { difficulty count } } }
       recentAcSubmissionList(username: $username, limit: 20) { title titleSlug timestamp }
+      userContestRankingHistory(username: $username) { attended rating ranking contest { title startTime } }
     }"""
     response = SESSION.post("https://leetcode.com/graphql/", json={"query": query, "variables": {"username": handle}}, headers={"Referer": PROFILE_URLS["leetcode"].format(quote(handle))}, timeout=30)
     response.raise_for_status()
     data = response.json()["data"]
     count = next(row["count"] for row in data["matchedUser"]["submitStatsGlobal"]["acSubmissionNum"] if row["difficulty"] == "All")
-    rows = [problem(row["titleSlug"], row["title"], f"https://leetcode.com/problems/{row['titleSlug']}/", timestamp(row["timestamp"])) for row in data.get("recentAcSubmissionList", [])]
-    return {"count": count, "problems": unique(rows), "history": False}
+    rows = [problem(row["titleSlug"], row["title"], f"https://leetcode.com/problems/{row['titleSlug']}/", timestamp(row["timestamp"])) for row in (data.get("recentAcSubmissionList") or [])]
+    result = {"count": count, "problems": unique(rows), "history": False}
+    try:
+        entries = data.get("userContestRankingHistory")
+        if entries is not None:
+            points = []
+            for row in entries:
+                if not row["attended"] or row.get("rating") is None:
+                    continue
+                contest = row["contest"]
+                name = contest["title"]
+                start = contest["startTime"]
+                slug = re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")
+                url = f"https://leetcode.com/contest/{slug}/" if re.fullmatch(r"(biweekly|weekly)-contest-\d+", slug) else None
+                points.append(contest_rating(start, name, timestamp(start), row["rating"], row["ranking"], url))
+            series = rating_series("LeetCode", points)
+            result["rating_series"] = [series]
+            if points:
+                ordered = series["points"]
+                result.update(rating=round(ordered[-1]["rating"]), max_rating=round(max(p["rating"] for p in ordered)))
+    except (ValueError, TypeError, KeyError) as error:
+        print(f"LeetCode contest history unavailable: {error}")
+    return result
 
 
 def hackerrank(handle):

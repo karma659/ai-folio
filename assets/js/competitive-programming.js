@@ -51,8 +51,8 @@
   }
 
   const countLabel = (count, partial) => `${partial ? "≥" : ""}${number(count)}`;
-  const hasDatedSolves = (p) => (p.history || (p.partial && p.status === "manual")) && p.problems.some((row) => row.solved_at);
-  const sourceLabel = (p) => `${p.name}${p.partial ? " (partial)" : ""}`;
+  const hasDatedSolves = (p) => p.problems.some((row) => row.solved_at);
+  const sourceLabel = (p, partial) => `${p.name}${partial ? " (partial)" : ""}`;
 
   function overview() {
     const reported = platforms.filter((p) => Number.isInteger(p.count));
@@ -410,11 +410,11 @@
       byId("trend-description").textContent = historical
         ? "Cumulative distinct problems accepted over time"
         : "Solved counts observed during daily refreshes";
-      const names = sources.map(sourceLabel).join(", ");
+      const names = sources.map((p) => sourceLabel(p, historical ? !p.history : p.partial)).join(", ");
       byId("trend-source").textContent = historical
         ? sources.length
           ? `Dated acceptances from ${names}. Partial histories include confirmed records only. Other platforms appear in recorded totals when their solved counts are available.`
-          : "This platform has no complete public acceptance history. Try recorded totals."
+          : "This platform has no dated acceptance records yet. Try recorded totals."
         : sources.length
           ? `Recorded totals from ${names}. The trend starts when each included platform has an observed count; latest known totals are carried forward between updates.`
           : "Awaiting a reported solved count.";
@@ -476,7 +476,7 @@
     }
     yearControl.value = String(years[0]);
     const chart = byId("heatmap");
-    byId("activity-source").textContent = `Dated acceptances from ${sources.map(sourceLabel).join(", ")}.`;
+    byId("activity-source").textContent = `Dated acceptances from ${sources.map((p) => sourceLabel(p, !p.history)).join(", ")}.`;
 
     function draw() {
       const year = Number(yearControl.value);
@@ -576,7 +576,7 @@
       const response = await fetch(dashboard.dataset.source);
       if (!response.ok) throw new Error(`Snapshot request failed: ${response.status}`);
       const data = await response.json();
-      const mainJudges = new Set(["codeforces", "codechef", "cses", "uva"]);
+      const mainJudges = new Set(["codechef", "cses", "uva", "leetcode"]);
       platforms = data.platforms.filter((p) => mainJudges.has(p.id) || p.handle || Number.isInteger(p.count));
       problems = platforms.flatMap((p) => p.problems.map((row) => ({ ...row, platform: p })));
       problems.sort((a, b) => (b.solved_at || "").localeCompare(a.solved_at || "") || a.title.localeCompare(b.title));
