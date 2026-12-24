@@ -111,6 +111,131 @@
     }
   }
 
+  function contestRatings() {
+    const series = platforms.flatMap((platform) =>
+      (platform.rating_series || [])
+        .filter((entry) => entry.points.length)
+        .map((entry) => ({ ...entry, platform, color: colors[platform.id] || "#8da4b3" }))
+    );
+    const records = series
+      .flatMap((entry) => entry.points.map((point) => ({ ...point, series: entry.name })))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    byId("rating-empty").hidden = !!records.length;
+    byId("ratings-content").hidden = !records.length;
+    if (!records.length) return;
+    byId("ratings-summary").textContent = `${number(records.length)} rated contests across ${number(series.length)} rating series`;
+
+    for (const entry of series) {
+      const card = element("div", "coding-rating-card");
+      const heading = element("span", "coding-rating-card-name");
+      heading.append(dot(entry.platform), document.createTextNode(entry.name));
+      const latest = entry.points.at(-1);
+      const peak = Math.max(...entry.points.map((point) => point.rating));
+      card.append(
+        heading,
+        element("strong", "", number(latest.rating)),
+        element("span", "coding-note", `Peak ${number(peak)} · ${number(entry.points.length)} ${entry.points.length === 1 ? "contest" : "contests"}`)
+      );
+      byId("rating-legend").append(card);
+    }
+
+    function showContest(point) {
+      const selection = byId("rating-selection");
+      selection.replaceChildren(element("strong", "", `${point.series} · `), link(point.name, point.url));
+      selection.append(
+        element(
+          "p",
+          "coding-muted",
+          `${date(point.date)} · Rating ${number(point.rating)}${point.rank !== null ? ` · Rank ${number(point.rank)}` : ""}`
+        )
+      );
+    }
+
+    for (const point of records) {
+      const row = element("tr");
+      const contest = element("td");
+      contest.append(link(point.name, point.url));
+      row.append(
+        contest,
+        element("td", "", point.series),
+        element("td", "", number(point.rating)),
+        element("td", "", point.rank !== null ? number(point.rank) : "—"),
+        element("td", "", date(point.date))
+      );
+      byId("rating-rows").append(row);
+    }
+    showContest(records[0]);
+
+    const container = byId("rating-chart");
+    try {
+      if (!window.echarts) throw new Error("Rating chart library unavailable");
+      const chart = window.echarts.init(container);
+      function options() {
+        const style = getComputedStyle(container);
+        const foreground = style.color;
+        const border = style.getPropertyValue("--coding-border").trim();
+        return {
+          useUTC: true,
+          animation: false,
+          textStyle: { color: foreground, fontFamily: style.fontFamily },
+          legend: { type: "scroll", top: 0, textStyle: { color: foreground } },
+          grid: { left: 52, right: 18, top: 48, bottom: 63 },
+          tooltip: {
+            trigger: "item",
+            renderMode: "richText",
+            formatter: ({ data, seriesName }) => {
+              const point = data.contest;
+              return `${seriesName}\n${point.name}\n${date(point.date)} · Rating ${number(point.rating)}${
+                point.rank !== null ? ` · Rank ${number(point.rank)}` : ""
+              }`;
+            },
+          },
+          xAxis: {
+            type: "time",
+            axisLabel: { color: foreground, hideOverlap: true },
+            axisLine: { lineStyle: { color: border } },
+            splitLine: { show: false },
+          },
+          yAxis: {
+            type: "value",
+            scale: true,
+            name: "Rating",
+            nameTextStyle: { color: foreground },
+            axisLabel: { color: foreground },
+            splitLine: { lineStyle: { color: border } },
+          },
+          dataZoom: [
+            { type: "inside", xAxisIndex: 0, zoomOnMouseWheel: "ctrl", moveOnMouseMove: true },
+            { type: "slider", xAxisIndex: 0, height: 22, bottom: 5, borderColor: border, textStyle: { color: foreground } },
+          ],
+          series: series.map((entry) => ({
+            name: entry.name,
+            type: "line",
+            symbol: "circle",
+            symbolSize: 7,
+            showSymbol: true,
+            lineStyle: { width: 2.5, color: entry.color },
+            itemStyle: { color: entry.color },
+            data: entry.points.map((point) => ({ value: [Date.parse(point.date), point.rating], contest: { ...point, series: entry.name } })),
+          })),
+        };
+      }
+      chart.setOption(options());
+      chart.on("click", "series", (event) => showContest(event.data.contest));
+      new ResizeObserver(() => chart.resize()).observe(container);
+      new MutationObserver(() => chart.setOption(options())).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+    } catch (error) {
+      console.warn(error);
+      container.hidden = true;
+      byId("rating-chart-note").hidden = true;
+      byId("rating-chart-error").hidden = false;
+      document.querySelector(".coding-rating-history").open = true;
+    }
+  }
+
   function trend() {
     const day = 86400000;
     const metric = byId("trend-metric");
@@ -476,6 +601,7 @@
       renderProblems();
       byId("status").hidden = true;
       byId("content").hidden = false;
+      contestRatings();
     } catch (error) {
       console.error(error);
       byId("status").textContent = "Problem-solving data is temporarily unavailable. Please check back later.";

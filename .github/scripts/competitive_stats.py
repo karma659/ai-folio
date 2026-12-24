@@ -57,6 +57,49 @@ def unique(rows):
     return sorted(result.values(), key=lambda row: (row.get("solved_at") or "", row["id"]), reverse=True)
 
 
+def contest_rating(key, name, date, rating, rank, url):
+    return {"id": str(key), "name": name, "date": date, "rating": float(rating), "rank": int(rank) if rank is not None and str(rank).isdigit() else None, "url": url}
+
+
+def rating_series(name, points):
+    return {"name": name, "points": sorted(points, key=lambda row: (row["date"], row["id"]))}
+
+
+def codeforces_rating_series(entries):
+    return [rating_series("Codeforces", [
+        contest_rating(row["contestId"], row["contestName"], timestamp(row["ratingUpdateTimeSeconds"]),
+                       row["newRating"], row["rank"], f"https://codeforces.com/contest/{row['contestId']}")
+        for row in entries
+    ])]
+
+
+def codechef_rating_series(entries):
+    return [rating_series("CodeChef", [
+        contest_rating(row["code"], row["name"], row["end_date"][:10], row["rating"],
+                       row["rank"], f"https://www.codechef.com/{row['code']}")
+        for row in entries if row.get("rating") is not None
+    ])]
+
+
+def hackerrank_rating_series(categories):
+    return [
+        rating_series(f"HackerRank · {category['category']}", [
+            contest_rating(row["contest_slug"], row["contest_name"], row["date"][:10], row["rating"],
+                           row["rank"], f"https://www.hackerrank.com/{row['contest_slug']}")
+            for row in category["events"] if row.get("rating") is not None
+        ])
+        for category in categories
+    ]
+
+
+def atcoder_rating_series(entries):
+    return [rating_series("AtCoder", [
+        contest_rating(row["ContestScreenName"], row["ContestName"], row["EndTime"][:10], row["NewRating"],
+                       row["Place"], f"https://atcoder.jp/contests/{row['ContestScreenName'].split('.')[0]}")
+        for row in entries if row["IsRated"]
+    ])]
+
+
 def codeforces(handle):
     def api(method, **params):
         payload = get(f"https://codeforces.com/api/{method}", params=params).json()
@@ -91,11 +134,17 @@ def codeforces(handle):
         result.update(rating=user.get("rating"), max_rating=user.get("maxRating"), rank=user.get("rank"))
     except (requests.RequestException, ValueError, KeyError, IndexError) as error:
         print(f"Codeforces rating unavailable: {error}")
+    time.sleep(2.1)
+    try:
+        result["rating_series"] = codeforces_rating_series(api("user.rating", handle=handle))
+    except (requests.RequestException, ValueError, TypeError, KeyError) as error:
+        print(f"Codeforces contest history unavailable: {error}")
     return result
 
 
 def codechef(handle):
-    soup = BeautifulSoup(get(PROFILE_URLS["codechef"].format(quote(handle))).text, "html.parser")
+    html = get(PROFILE_URLS["codechef"].format(quote(handle))).text
+    soup = BeautifulSoup(html, "html.parser")
     section = soup.select_one(".problems-solved")
     if section is None:
         raise ValueError("CodeChef solved-problem section unavailable")
@@ -121,6 +170,12 @@ def codechef(handle):
     rating = soup.select_one(".rating-number")
     if rating and rating.get_text(strip=True).isdigit():
         result["rating"] = int(rating.get_text(strip=True))
+    try:
+        match = re.search(r"\b(?:var|let|const)\s+all_rating\s*=\s*(\[.*?\])\s*;", html, re.S)
+        if match:
+            result["rating_series"] = codechef_rating_series(json.loads(match.group(1)))
+    except (ValueError, TypeError, KeyError) as error:
+        print(f"CodeChef contest history unavailable: {error}")
     return result
 
 
@@ -166,7 +221,17 @@ def atcoder(handle):
         cursor = last_second  # Include the boundary second to avoid dropping submissions.
         time.sleep(1)
     rows = unique(rows)
-    return {"count": len(rows), "problems": rows, "history": True}
+    result = {"count": len(rows), "problems": rows, "history": True}
+    try:
+        url = f"https://atcoder.jp/users/{quote(handle)}/history/json"
+        series = atcoder_rating_series(get(url).json())
+        result["rating_series"] = series
+        if series[0]["points"]:
+            points = series[0]["points"]
+            result.update(rating=int(points[-1]["rating"]), max_rating=int(max(p["rating"] for p in points)))
+    except (requests.RequestException, ValueError, TypeError, KeyError) as error:
+        print(f"AtCoder contest history unavailable: {error}")
+    return result
 
 
 def leetcode(handle):
@@ -191,7 +256,13 @@ def hackerrank(handle):
     profiles = data["community"]["viewProfiles"]
     badges = profiles[handle]["badges"]
     badge = next(row for row in badges if row["badge_type"] == "problem-solving")
-    return {"count": badge["solved"], "problems": [], "history": False, "scope": "Problem Solving badge"}
+    result = {"count": badge["solved"], "problems": [], "history": False, "scope": "Problem Solving badge"}
+    try:
+        url = f"https://www.hackerrank.com/rest/hackers/{quote(handle)}/rating_histories_elo"
+        result["rating_series"] = hackerrank_rating_series(get(url).json()["models"])
+    except (requests.RequestException, ValueError, TypeError, KeyError) as error:
+        print(f"HackerRank contest history unavailable: {error}")
+    return result
 
 
 def manual(profile):
@@ -231,6 +302,8 @@ def snapshot(profile, previous, offline=False):
         data = ADAPTERS[judge](handle)
         if data["count"] < len(data["problems"]):
             raise ValueError("Problem list exceeds total")
+        if "rating_series" not in data and previous and previous.get("handle") == handle and "rating_series" in previous:
+            data["rating_series"] = previous["rating_series"]
         return {**base, **data, "status": "fresh", "updated_at": today()}
     except (requests.RequestException, ValueError, TypeError, KeyError, IndexError, StopIteration) as error:
         print(f"{profile['name']} sync failed: {error}")

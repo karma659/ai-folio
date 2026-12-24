@@ -141,7 +141,54 @@
       "max_rating": 1389,
       "rank": "newbie",
       "status": "fresh",
-      "updated_at": "2026-12-18T16:57:28+00:00"
+      "updated_at": "2026-12-18T16:57:28+00:00",
+      "rating_series": [
+        {
+          "name": "Codeforces",
+          "points": [
+            {
+              "id": "1348",
+              "name": "Codeforces Round 638 (Div. 2)",
+              "date": "2020-05-01",
+              "rating": 1389.0,
+              "rank": 12860,
+              "url": "https://codeforces.com/contest/1348"
+            },
+            {
+              "id": "1512",
+              "name": "Codeforces Round 713 (Div. 3)",
+              "date": "2021-04-10",
+              "rating": 1296.0,
+              "rank": 7966,
+              "url": "https://codeforces.com/contest/1512"
+            },
+            {
+              "id": "1514",
+              "name": "Codeforces Round 716 (Div. 2)",
+              "date": "2021-04-19",
+              "rating": 1200.0,
+              "rank": 8750,
+              "url": "https://codeforces.com/contest/1514"
+            },
+            {
+              "id": "1555",
+              "name": "Educational Codeforces Round 112 (Rated for Div. 2)",
+              "date": "2021-07-30",
+              "rating": 1080.0,
+              "rank": 9809,
+              "url": "https://codeforces.com/contest/1555"
+            },
+            {
+              "id": "1569",
+              "name": "Educational Codeforces Round 113 (Rated for Div. 2)",
+              "date": "2021-09-08",
+              "rating": 960.0,
+              "rank": 12926,
+              "url": "https://codeforces.com/contest/1569"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "codechef",
@@ -553,7 +600,182 @@
       "history": false,
       "rating": 1596,
       "status": "fresh",
-      "updated_at": "2026-12-18T16:57:29+00:00"
+      "updated_at": "2026-12-18T16:57:29+00:00",
+      "rating_series": [
+        {
+          "name": "CodeChef",
+          "points": [
+            {
+              "id": "OCT19B",
+              "name": "October Challenge 2019 Division 2",
+              "date": "2019-10-14",
+              "rating": 923.0,
+              "rank": 14176,
+              "url": "https://www.codechef.com/OCT19B"
+            },
+            {
+              "id": "AUG20B",
+              "name": "August Challenge 2020 Division 2",
+              "date": "2020-08-17",
+              "rating": 1084.0,
+              "rank": 15869,
+              "url": "https://www.codechef.com/AUG20B"
+            },
+            {
+              "id": "SEPT20B",
+              "name": "September Challenge 2020 Division 2",
+              "date": "2020-09-14",
+              "rating": 1138.0,
+              "rank": 14556,
+              "url": "https://www.codechef.com/SEPT20B"
+            },
+            {
+              "id": "COOK123B",
+              "name": "October Cook-Off 2020 Division 2",
+              "date": "2020-10-19",
+              "rating": 1206.0,
+              "rank": 3321,
+              "url": "https://www.codechef.com/COOK123B"
+            },
+            {
+              "id": "NOV20B",
+              "name": "November Challenge 2020 Division 2",
+              "date": "2020-11-16",
+              "rating": 1234.0,
+              "rank": 8378,
+              "url": "https://www.codechef.com/NOV20B"
+            },
+            {
+              "id": "COOK130C",
+              "name": "June Cook-Off 2021 Division 3",
+              "date": "2021-06-21",
+              "rating": 1314.0,
+              "rank": 902,
+              "url": "https://www.codechef.com/COOK130C"
+            },
+            {
+              "id": "LTIME97C",
+              "name": "June Lunchtime 2021 Division 3",
+              "date": "2021-06-26",
+              "rating": 1293.0,
+              "rank": 7400,
+              "url": "https://www.codechef.com/LTIME97C"
+            },
+            {
+              "id": "JULY21C",
+              "name": "July Challenge 2021 Division 3 (Rated)",
+              "date": "2021-07-12",
+              "rating": 1368.0,
+              "rank": 282,
+              "url": "https://www.codechef.com/JULY21C"
+            },
+            {
+              "id": "COOK131B",
+              "name": "July Cook-Off 2021 Division 2",
+              "date": "2021-07-28",
+              "rating": 1415.0,
+              "rank": 2997,
+              "url": "https://www.codechef.com/COOK131B"
+            },
+            {
+              "id": "LTIME98B",
+              "name": "July Lunchtime 2021 Division 2",
+              "date": "2021-07-31",
+              "rating": 1372.0,
+              "rank": 3521,
+              "url": "https://www.codechef.com/LTIME98B"
+            },
+            {
+              "id": "AUG21C",
+              "name": "August Challenge 2021 Division 3 (Rated)",
+              "date": "2021-08-16",
+              "rating": 1446.0,
+              "rank": 242,
+              "url": "https://www.codechef.com/AUG21C"
+            },
+            {
+              "id": "START22B",
+              "name": "CodeChef Starters 22 Division 2 (Rated)",
+              "date": "2022-01-19",
+              "rating": 1500.0,
+              "rank": 2181,
+              "url": "https://www.codechef.com/START22B"
+            },
+            {
+              "id": "COOK137B",
+              "name": "January Cook-Off 2022 Division 2",
+              "date": "2022-01-23",
+              "rating": 1525.0,
+              "rank": 2709,
+              "url": "https://www.codechef.com/COOK137B"
+            },
+            {
+              "id": "LTIME107B",
+              "name": "April Lunchtime 2022 Division 2(Rated)",
+              "date": "2022-04-16",
+              "rating": 1470.0,
+              "rank": 1607,
+              "url": "https://www.codechef.com/LTIME107B"
+            },
+            {
+              "id": "START37C",
+              "name": "Starters 37 Division 3 (Rated)",
+              "date": "2022-05-04",
+              "rating": 1518.0,
+              "rank": 395,
+              "url": "https://www.codechef.com/START37C"
+            },
+            {
+              "id": "START41C",
+              "name": "Starters 41 Division 3 (Rated)",
+              "date": "2022-06-01",
+              "rating": 1534.0,
+              "rank": 894,
+              "url": "https://www.codechef.com/START41C"
+            },
+            {
+              "id": "COOK142C",
+              "name": "June Cook-Off 2022 Division 3 (Rated)",
+              "date": "2022-06-05",
+              "rating": 1530.0,
+              "rank": 1221,
+              "url": "https://www.codechef.com/COOK142C"
+            },
+            {
+              "id": "START42C",
+              "name": "Starters 42 Division 3 (Rated)",
+              "date": "2022-06-08",
+              "rating": 1554.0,
+              "rank": 837,
+              "url": "https://www.codechef.com/START42C"
+            },
+            {
+              "id": "START43C",
+              "name": "Starters 43 Division 3 (Rated)",
+              "date": "2022-06-15",
+              "rating": 1543.0,
+              "rank": 1357,
+              "url": "https://www.codechef.com/START43C"
+            },
+            {
+              "id": "LTIME109C",
+              "name": "June Lunchtime 2022 Division 3 (Rated)",
+              "date": "2022-06-19",
+              "rating": 1569.0,
+              "rank": 527,
+              "url": "https://www.codechef.com/LTIME109C"
+            },
+            {
+              "id": "START51B",
+              "name": "Starters 51 Division 2 (Rated)",
+              "date": "2022-08-10",
+              "rating": 1596.0,
+              "rank": 813,
+              "url": "https://www.codechef.com/START51B"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "cses",
@@ -631,7 +853,22 @@
       "history": false,
       "scope": "Problem Solving badge",
       "status": "fresh",
-      "updated_at": "2026-12-18T16:57:29+00:00"
+      "updated_at": "2026-12-18T16:57:29+00:00",
+      "rating_series": [
+        {
+          "name": "HackerRank · Algorithms",
+          "points": [
+            {
+              "id": "hackerrank-hackfest-2020",
+              "name": "HackerRank HackFest 2020",
+              "date": "2020-10-11",
+              "rating": 1520.94,
+              "rank": 3741,
+              "url": "https://www.hackerrank.com/hackerrank-hackfest-2020"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

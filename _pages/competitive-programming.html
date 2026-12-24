@@ -5,6 +5,8 @@ permalink: /competitive-programming/
 nav: true
 nav_order: 4
 description: My competitive programming journey across online judges.
+chart:
+  echarts: true
 ---
 
 <link rel="stylesheet" href="{{ '/assets/css/competitive-programming.css' | relative_url }}" />
@@ -26,6 +28,42 @@ description: My competitive programming journey across online judges.
         <ul class="coding-legend" id="coding-legend"></ul>
         <p class="coding-note" id="coding-updated"></p>
       </div>
+    </section>
+
+    <section class="coding-panel coding-section coding-ratings" aria-labelledby="coding-ratings-heading">
+      <div class="coding-section-heading">
+        <div>
+          <h2 id="coding-ratings-heading">Contest ratings</h2>
+          <p class="coding-muted" id="coding-ratings-summary"></p>
+        </div>
+      </div>
+      <div id="coding-ratings-content" hidden>
+        <div class="coding-rating-legend" id="coding-rating-legend"></div>
+        <div id="coding-rating-chart" class="coding-rating-chart" role="img" aria-label="Contest rating history by online judge"></div>
+        <p id="coding-rating-chart-error" class="coding-note" hidden>Interactive chart unavailable. Contest results are listed below.</p>
+        <div id="coding-rating-selection" class="coding-rating-selection" aria-live="polite"></div>
+        <p class="coding-note" id="coding-rating-chart-note">
+          Each point is a rated contest. Select a point for its contest name and rank. Ctrl-scroll or drag the time range to zoom.
+        </p>
+        <details class="coding-rating-history">
+          <summary>Contest history</summary>
+          <div class="coding-table-scroll">
+            <table class="coding-table">
+              <thead>
+                <tr>
+                  <th scope="col">Contest</th>
+                  <th scope="col">Platform</th>
+                  <th scope="col">Rating</th>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Date</th>
+                </tr>
+              </thead>
+              <tbody id="coding-rating-rows"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      <p id="coding-rating-empty" class="coding-empty" hidden>No rated contests have been recorded yet.</p>
     </section>
 
     <section class="coding-panel coding-section coding-trend" aria-labelledby="coding-trend-heading">
