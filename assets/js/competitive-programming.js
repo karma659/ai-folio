@@ -16,10 +16,7 @@
     spoj: "#78c8c7",
     hackerrank: "#64d58f",
   };
-  const pageSize = 15;
-  let page = 0;
   let platforms = [];
-  let problems = [];
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -35,13 +32,6 @@
     return node;
   }
 
-  function link(text, href) {
-    if (!href || !/^https:\/\//i.test(href)) return element("span", "", text);
-    const node = element("a", "", text);
-    node.href = href;
-    return node;
-  }
-
   const countLabel = (count, partial) => `${partial ? "≥" : ""}${number(count)}`;
 
   function overview() {
@@ -50,7 +40,9 @@
     const positive = reported.filter((p) => p.count > 0).sort((a, b) => b.count - a.count);
     const partial = reported.some((p) => p.partial);
     byId("total").textContent = reported.length ? countLabel(total, partial) : "—";
-    byId("coverage").textContent = `Totals from ${reported.length} of ${platforms.length} platforms${partial ? " · includes verified minimums" : ""}`;
+    const coverage = byId("coverage");
+    coverage.hidden = reported.length === platforms.length && !partial;
+    coverage.textContent = `${reported.length} of ${platforms.length} judges reported${partial ? " · includes verified minimums" : ""}`;
     const segments = byId("segments");
     segments.setAttribute(
       "aria-label",
@@ -70,15 +62,7 @@
       .map((p) => p.updated_at)
       .filter(Boolean)
       .sort();
-    byId("updated").textContent = updates.length ? `Latest recorded update ${date(updates.at(-1))}` : "Awaiting judge data";
-  }
-
-  function populatePlatformFilter() {
-    for (const p of platforms) {
-      const option = element("option", "", p.name);
-      option.value = p.id;
-      byId("filter").append(option);
-    }
+    byId("updated").textContent = updates.length ? `Updated ${date(updates.at(-1))}` : "Awaiting judge data";
   }
 
   function codeChefFormats(entry) {
@@ -98,9 +82,7 @@
       const group = groups.find((group) => group.code.test(point.id) || group.title.test(point.name)) || other;
       group.points.push(point);
     }
-    return [...groups, other]
-      .filter((group) => group.points.length)
-      .map((group) => ({ ...group, name: `CodeChef · ${group.name}` }));
+    return [...groups, other].filter((group) => group.points.length).map((group) => ({ ...group, name: `CodeChef · ${group.name}` }));
   }
 
   function contestRatings() {
@@ -114,43 +96,52 @@
     if (!platformSeries.length) return;
     const codeChef = platformSeries.find((entry) => entry.platform.id === "codechef");
     const formats = codeChef ? codeChefFormats(codeChef) : [];
-    const allSeries = platformSeries.flatMap((entry) => (entry.platform.id === "codechef" && formats.length ? formats : [entry]));
-    const view = byId("rating-view");
+    const series = platformSeries
+      .filter((entry) => entry.platform.id !== "hackerrank")
+      .flatMap((entry) => (entry === codeChef && formats.length ? formats : [entry]));
     const container = byId("rating-chart");
-    byId("rating-view-control").hidden = !formats.length;
-    let series = allSeries;
+    const legend = byId("chart-legend");
     let chart;
 
-    function renderView() {
-      const byFormat = view.value === "codechef" && formats.length > 0;
-      series = byFormat ? formats : allSeries;
-      const contestCount = series.reduce((sum, entry) => sum + entry.points.length, 0);
-      byId("ratings-summary").textContent = byFormat
-        ? `${number(contestCount)} CodeChef contests across ${number(series.length)} formats`
-        : `${number(contestCount)} rated contests across ${number(series.length)} rating series`;
-      container.setAttribute("aria-label", byFormat ? "CodeChef contest ratings by format" : "Contest rating history by judge and contest format");
+    for (const entry of platformSeries) {
+      const card = element("div", "coding-rating-card");
+      const heading = element("span", "coding-rating-card-name");
+      heading.append(dot(entry.platform, entry.color), document.createTextNode(entry.platform.name));
+      const latest = entry.points.at(-1);
+      const peak = Math.max(...entry.points.map((point) => point.rating));
+      const details = element("div", "coding-note coding-card-details");
+      details.append(
+        element("span", "", `Peak ${number(peak)}`),
+        element("span", "", `${number(entry.points.length)} ${entry.points.length === 1 ? "contest" : "contests"}`)
+      );
+      card.append(heading, element("strong", "", number(latest.rating)), details);
+      byId("rating-cards").append(card);
+    }
 
-      const cards = byId("rating-legend");
-      cards.replaceChildren();
-      for (const entry of series) {
-        const card = element("div", "coding-rating-card");
-        const heading = element("span", "coding-rating-card-name");
-        heading.append(dot(entry.platform, entry.color), document.createTextNode(entry.name));
-        const latest = entry.points.at(-1);
-        const peak = Math.max(...entry.points.map((point) => point.rating));
-        card.append(
-          heading,
-          element("strong", "", number(latest.rating)),
-          element(
-            "span",
-            "coding-note",
-            `Peak ${number(peak)} · ${number(entry.points.length)} ${entry.points.length === 1 ? "contest" : "contests"}`
-          )
-        );
-        cards.append(card);
-      }
+    if (!series.length) {
+      container.hidden = true;
+      byId("rating-empty").hidden = false;
+      return;
+    }
 
-      if (chart) chart.setOption(options(), true);
+    const contestCount = series.reduce((sum, entry) => sum + entry.points.length, 0);
+    byId("ratings-summary").textContent = `${number(contestCount)} rated contests plotted`;
+    for (const entry of series) {
+      const button = element("button", "coding-series-key");
+      button.type = "button";
+      button.setAttribute("aria-pressed", "true");
+      button.setAttribute("aria-label", entry.name);
+      const prefix = "CodeChef · ";
+      const label = element("span");
+      if (entry.name.startsWith(prefix)) label.append(element("span", "coding-series-prefix", prefix));
+      label.append(document.createTextNode(entry.name.replace(prefix, "")));
+      button.append(dot(entry.platform, entry.color), label);
+      button.addEventListener("click", () => {
+        const selected = button.getAttribute("aria-pressed") === "true";
+        chart.dispatchAction({ type: "legendToggleSelect", name: entry.name });
+        button.setAttribute("aria-pressed", String(!selected));
+      });
+      legend.append(button);
     }
 
     function options() {
@@ -161,8 +152,8 @@
         useUTC: true,
         animation: false,
         textStyle: { color: foreground, fontFamily: style.fontFamily },
-        legend: { type: "scroll", top: 0, textStyle: { color: foreground } },
-        grid: { left: 52, right: 18, top: 48, bottom: 63 },
+        legend: { show: false, data: series.map((entry) => entry.name) },
+        grid: { left: 45, right: 12, top: 8, bottom: 47 },
         tooltip: {
           trigger: "item",
           renderMode: "richText",
@@ -183,14 +174,13 @@
         yAxis: {
           type: "value",
           scale: true,
-          name: "Rating",
-          nameTextStyle: { color: foreground },
+          splitNumber: 5,
           axisLabel: { color: foreground },
           splitLine: { lineStyle: { color: border } },
         },
         dataZoom: [
           { type: "inside", xAxisIndex: 0, zoomOnMouseWheel: "ctrl", moveOnMouseMove: true },
-          { type: "slider", xAxisIndex: 0, height: 22, bottom: 5, borderColor: border, textStyle: { color: foreground } },
+          { type: "slider", xAxisIndex: 0, height: 16, bottom: 3, borderColor: border, textStyle: { color: foreground } },
         ],
         series: series.map((entry) => ({
           name: entry.name,
@@ -205,8 +195,6 @@
       };
     }
 
-    renderView();
-    view.addEventListener("change", renderView);
     try {
       if (!window.echarts) throw new Error("Rating chart library unavailable");
       chart = window.echarts.init(container);
@@ -221,51 +209,9 @@
       chart?.dispose();
       chart = undefined;
       container.hidden = true;
+      legend.hidden = true;
       byId("rating-chart-error").hidden = false;
     }
-  }
-
-  function renderProblems() {
-    const judge = byId("filter").value;
-    const query = byId("search").value.trim().toLowerCase();
-    const selected = judge === "all" ? platforms : platforms.filter((p) => p.id === judge);
-    const filtered = problems.filter(
-      (row) =>
-        (judge === "all" || row.platform.id === judge) &&
-        [row.title, row.id, ...(row.tags || [])].some((value) => String(value).toLowerCase().includes(query))
-    );
-    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
-    page = Math.min(page, pages - 1);
-    const start = page * pageSize;
-    const rows = byId("rows");
-    rows.replaceChildren();
-    for (const problem of filtered.slice(start, start + pageSize)) {
-      const tr = element("tr");
-      const name = element("td");
-      name.append(link(problem.title, problem.url));
-      if (problem.tags?.length) name.append(element("span", "coding-problem-tags", problem.tags.join(" · ")));
-      const platform = element("td");
-      const badge = element("span", "coding-problem-platform");
-      badge.append(dot(problem.platform), document.createTextNode(problem.platform.name));
-      platform.append(badge);
-      tr.append(name, platform, element("td", "", Number.isInteger(problem.rating) ? number(problem.rating) : "—"));
-      rows.append(tr);
-    }
-    const reported = selected.reduce((sum, p) => sum + (p.count || 0), 0);
-    const listed = selected.reduce((sum, p) => sum + p.problems.length, 0);
-    const partial = selected.some((p) => p.partial);
-    byId("results").textContent = query
-      ? `${number(filtered.length)} matching records`
-      : `${number(listed)} listed ${listed < reported || partial ? `of ${countLabel(reported, partial)} solved problems` : "problems"}`;
-    byId("table-wrap").hidden = !filtered.length;
-    byId("empty").hidden = !!filtered.length;
-    byId("empty").textContent = query
-      ? "No problems match your search."
-      : "Individual solved problem records are not available for this platform yet.";
-    byId("pagination").hidden = pages <= 1;
-    byId("prev").disabled = page === 0;
-    byId("next").disabled = page >= pages - 1;
-    byId("page").textContent = `${page + 1} / ${pages}`;
   }
 
   async function init() {
@@ -275,25 +221,7 @@
       const data = await response.json();
       const mainJudges = new Set(["codechef", "uva", "leetcode"]);
       platforms = data.platforms.filter((p) => mainJudges.has(p.id) || p.handle || Number.isInteger(p.count));
-      problems = platforms.flatMap((p) => p.problems.map((row) => ({ ...row, platform: p })));
-      problems.sort((a, b) => (b.solved_at || "").localeCompare(a.solved_at || "") || a.title.localeCompare(b.title));
       overview();
-      populatePlatformFilter();
-      for (const id of ["filter", "search"]) {
-        byId(id).addEventListener(id === "search" ? "input" : "change", () => {
-          page = 0;
-          renderProblems();
-        });
-      }
-      byId("prev").addEventListener("click", () => {
-        page--;
-        renderProblems();
-      });
-      byId("next").addEventListener("click", () => {
-        page++;
-        renderProblems();
-      });
-      renderProblems();
       byId("status").hidden = true;
       byId("content").hidden = false;
       contestRatings();
