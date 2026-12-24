@@ -610,26 +610,206 @@
     {
       "id": "uva",
       "name": "UVa",
-      "handle": "",
+      "handle": "codegod",
       "url": null,
-      "count": 1,
+      "count": 31,
       "problems": [
+        {
+          "id": "872",
+          "title": "872 · Ordering",
+          "url": "https://onlinejudge.org/external/8/872.pdf",
+          "solved_at": "2020-12-14"
+        },
+        {
+          "id": "1103",
+          "title": "1103 · Ancient Messages",
+          "url": "https://onlinejudge.org/external/11/1103.pdf",
+          "solved_at": "2020-12-13"
+        },
+        {
+          "id": "11831",
+          "title": "11831 · Sticker Collector Robot",
+          "url": "https://onlinejudge.org/external/118/11831.pdf",
+          "solved_at": "2020-11-26"
+        },
+        {
+          "id": "459",
+          "title": "459 · Graph Connectivity",
+          "url": "https://onlinejudge.org/external/4/459.pdf",
+          "solved_at": "2020-11-16"
+        },
+        {
+          "id": "216",
+          "title": "216 · Getting in Line",
+          "url": "https://onlinejudge.org/external/2/216.pdf",
+          "solved_at": "2020-11-07"
+        },
+        {
+          "id": "674",
+          "title": "674 · Coin Change",
+          "url": "https://onlinejudge.org/external/6/674.pdf",
+          "solved_at": "2020-11-05"
+        },
+        {
+          "id": "1213",
+          "title": "1213 · Sum of Different Primes",
+          "url": "https://onlinejudge.org/external/12/1213.pdf",
+          "solved_at": "2020-11-04"
+        },
+        {
+          "id": "10534",
+          "title": "10534 · Wavio Sequence",
+          "url": "https://onlinejudge.org/external/105/10534.pdf",
+          "solved_at": "2020-11-04"
+        },
+        {
+          "id": "10130",
+          "title": "10130 · SuperSale",
+          "url": "https://onlinejudge.org/external/101/10130.pdf",
+          "solved_at": "2020-11-04"
+        },
+        {
+          "id": "481",
+          "title": "481 · What Goes Up",
+          "url": "https://onlinejudge.org/external/4/481.pdf",
+          "solved_at": "2020-11-02"
+        },
+        {
+          "id": "10755",
+          "title": "10755 · Garbage Heap",
+          "url": "https://onlinejudge.org/external/107/10755.pdf",
+          "solved_at": "2020-11-02"
+        },
+        {
+          "id": "10684",
+          "title": "10684 · The jackpot",
+          "url": "https://onlinejudge.org/external/106/10684.pdf",
+          "solved_at": "2020-11-02"
+        },
+        {
+          "id": "11729",
+          "title": "11729 · Commando War",
+          "url": "https://onlinejudge.org/external/117/11729.pdf",
+          "solved_at": "2020-10-31"
+        },
+        {
+          "id": "11369",
+          "title": "11369 · Shopaholic",
+          "url": "https://onlinejudge.org/external/113/11369.pdf",
+          "solved_at": "2020-10-31"
+        },
+        {
+          "id": "12321",
+          "title": "12321 · Gas Stations",
+          "url": "https://onlinejudge.org/external/123/12321.pdf",
+          "solved_at": "2020-10-30"
+        },
+        {
+          "id": "11264",
+          "title": "11264 · Coin Collector",
+          "url": "https://onlinejudge.org/external/112/11264.pdf",
+          "solved_at": "2020-10-30"
+        },
+        {
+          "id": "10020",
+          "title": "10020 · Minimal coverage",
+          "url": "https://onlinejudge.org/external/100/10020.pdf",
+          "solved_at": "2020-10-30"
+        },
+        {
+          "id": "1193",
+          "title": "1193 · Radar Installation",
+          "url": "https://onlinejudge.org/external/11/1193.pdf",
+          "solved_at": "2020-10-28"
+        },
+        {
+          "id": "410",
+          "title": "410 · Station Balance",
+          "url": "https://onlinejudge.org/external/4/410.pdf",
+          "solved_at": "2020-10-26"
+        },
+        {
+          "id": "679",
+          "title": "679 · Dropping Balls",
+          "url": "https://onlinejudge.org/external/6/679.pdf",
+          "solved_at": "2020-10-20"
+        },
+        {
+          "id": "11935",
+          "title": "11935 · Through the Desert",
+          "url": "https://onlinejudge.org/external/119/11935.pdf",
+          "solved_at": "2020-10-19"
+        },
+        {
+          "id": "10341",
+          "title": "10341 · Solve It",
+          "url": "https://onlinejudge.org/external/103/10341.pdf",
+          "solved_at": "2020-10-19"
+        },
+        {
+          "id": "111",
+          "title": "111 · History Grading",
+          "url": "https://onlinejudge.org/external/1/111.pdf",
+          "solved_at": "2020-10-16"
+        },
+        {
+          "id": "725",
+          "title": "725 · Division",
+          "url": "https://onlinejudge.org/external/7/725.pdf",
+          "solved_at": "2020-10-14"
+        },
+        {
+          "id": "441",
+          "title": "441 · Lotto",
+          "url": "https://onlinejudge.org/external/4/441.pdf",
+          "solved_at": "2020-10-14"
+        },
+        {
+          "id": "621",
+          "title": "621 · Secret Research",
+          "url": "https://onlinejudge.org/external/6/621.pdf",
+          "solved_at": "2020-10-13"
+        },
         {
           "id": "272",
           "title": "272 · TEX Quotes",
           "url": "https://onlinejudge.org/external/2/272.pdf",
-          "solved_at": "2020-10-12"
+          "solved_at": "2020-10-13"
+        },
+        {
+          "id": "11332",
+          "title": "11332 · Summing Digits",
+          "url": "https://onlinejudge.org/external/113/11332.pdf",
+          "solved_at": "2020-10-13"
+        },
+        {
+          "id": "1124",
+          "title": "1124 · Celebrity jeopardy",
+          "url": "https://onlinejudge.org/external/11/1124.pdf",
+          "solved_at": "2020-10-13"
+        },
+        {
+          "id": "11044",
+          "title": "11044 · Searching for Nessy",
+          "url": "https://onlinejudge.org/external/110/11044.pdf",
+          "solved_at": "2020-10-13"
+        },
+        {
+          "id": "10550",
+          "title": "10550 · Combination Lock",
+          "url": "https://onlinejudge.org/external/105/10550.pdf",
+          "solved_at": "2020-10-13"
         }
       ],
-      "history": false,
-      "partial": true,
-      "scope": "Confirmed acceptance email; full account total pending",
+      "history": true,
+      "partial": false,
+      "scope": "134 submissions · 34 problems tried",
       "status": "manual",
-      "updated_at": "2020-10-12",
+      "updated_at": "2026-12-24",
       "count_history": [
         {
-          "date": "2020-10-12",
-          "count": 1
+          "date": "2026-12-24",
+          "count": 31
         }
       ]
     },
