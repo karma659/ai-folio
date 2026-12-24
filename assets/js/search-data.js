@@ -32,7 +32,7 @@ ninja.data = [{
           },
         },{id: "nav-coding",
           title: "coding",
-          description: "My competitive programming journey across online judges.",
+          description: "",
           section: "Navigation",
           handler: () => {
             window.location.href = "/ai-folio/competitive-programming/";
