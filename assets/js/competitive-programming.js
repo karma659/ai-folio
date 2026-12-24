@@ -16,14 +16,6 @@
     spoj: "#78c8c7",
     hackerrank: "#64d58f",
   };
-  const statuses = {
-    fresh: "Synced",
-    stale: "Cached",
-    manual: "Recorded",
-    unavailable: "Sync unavailable",
-    manual_required: "Data pending",
-    unconfigured: "Profile pending",
-  };
   const pageSize = 15;
   let page = 0;
   let platforms = [];
@@ -81,26 +73,8 @@
     byId("updated").textContent = updates.length ? `Latest recorded update ${date(updates.at(-1))}` : "Awaiting judge data";
   }
 
-  function platformCards() {
+  function populatePlatformFilter() {
     for (const p of platforms) {
-      const card = element("article", "coding-platform");
-      const top = element("div", "coding-platform-top");
-      const name = element("h3", "coding-platform-name");
-      name.append(dot(p), document.createTextNode(p.name));
-      top.append(name, element("span", `coding-platform-status ${p.status}`, statuses[p.status] || ""));
-      const count = element("p", "coding-platform-number", Number.isInteger(p.count) ? countLabel(p.count, p.partial) : "—");
-      count.setAttribute("aria-label", `${Number.isInteger(p.count) ? countLabel(p.count, p.partial) : "Unknown"} problems solved`);
-      const handle = element("p", "coding-platform-handle");
-      if (p.handle) handle.append(link(p.handle + (p.url ? " ↗" : ""), p.url));
-      else handle.textContent = "Awaiting account";
-      card.append(top, count, handle);
-      if (Number.isInteger(p.rating)) {
-        const rating = `Rating ${number(p.rating)}${Number.isInteger(p.max_rating) ? ` · Peak ${number(p.max_rating)}` : ""}`;
-        card.append(element("p", "coding-platform-meta", rating));
-      }
-      if (p.scope) card.append(element("p", "coding-platform-meta", p.scope));
-      if (p.updated_at) card.append(element("p", "coding-note", `Updated ${date(p.updated_at)}`));
-      byId("platforms").append(card);
       const option = element("option", "", p.name);
       option.value = p.id;
       byId("filter").append(option);
@@ -124,7 +98,9 @@
       const group = groups.find((group) => group.code.test(point.id) || group.title.test(point.name)) || other;
       group.points.push(point);
     }
-    return [...groups, other].filter((group) => group.points.length);
+    return [...groups, other]
+      .filter((group) => group.points.length)
+      .map((group) => ({ ...group, name: `CodeChef · ${group.name}` }));
   }
 
   function contestRatings() {
@@ -138,39 +114,21 @@
     if (!platformSeries.length) return;
     const codeChef = platformSeries.find((entry) => entry.platform.id === "codechef");
     const formats = codeChef ? codeChefFormats(codeChef) : [];
+    const allSeries = platformSeries.flatMap((entry) => (entry.platform.id === "codechef" && formats.length ? formats : [entry]));
     const view = byId("rating-view");
     const container = byId("rating-chart");
     byId("rating-view-control").hidden = !formats.length;
-    let series = platformSeries;
+    let series = allSeries;
     let chart;
-
-    function showContest(point) {
-      const selection = byId("rating-selection");
-      selection.replaceChildren(element("strong", "", `${point.series} · `), link(point.name, point.url));
-      selection.append(
-        element(
-          "p",
-          "coding-muted",
-          `${date(point.date)} · Rating ${number(point.rating)}${point.rank !== null ? ` · Rank ${number(point.rank)}` : ""}`
-        )
-      );
-    }
 
     function renderView() {
       const byFormat = view.value === "codechef" && formats.length > 0;
-      series = byFormat ? formats : platformSeries;
-      const records = series
-        .flatMap((entry) => entry.points.map((point) => ({ ...point, series: entry.name })))
-        .sort((a, b) => b.date.localeCompare(a.date));
+      series = byFormat ? formats : allSeries;
+      const contestCount = series.reduce((sum, entry) => sum + entry.points.length, 0);
       byId("ratings-summary").textContent = byFormat
-        ? `${number(records.length)} CodeChef contests across ${number(series.length)} formats`
-        : `${number(records.length)} rated contests across ${number(series.length)} rating series`;
-      byId("rating-series-heading").textContent = byFormat ? "Format" : "Platform";
-      const guide = "Select a point for its contest name and rank. Ctrl-scroll or drag the time range to zoom.";
-      byId("rating-chart-note").textContent = byFormat
-        ? `Each line shows your overall CodeChef rating after contests of that format. ${guide}`
-        : `Each point is a rated contest. ${guide}`;
-      container.setAttribute("aria-label", byFormat ? "CodeChef contest ratings by format" : "Contest rating history by online judge");
+        ? `${number(contestCount)} CodeChef contests across ${number(series.length)} formats`
+        : `${number(contestCount)} rated contests across ${number(series.length)} rating series`;
+      container.setAttribute("aria-label", byFormat ? "CodeChef contest ratings by format" : "Contest rating history by judge and contest format");
 
       const cards = byId("rating-legend");
       cards.replaceChildren();
@@ -192,22 +150,6 @@
         cards.append(card);
       }
 
-      const rows = byId("rating-rows");
-      rows.replaceChildren();
-      for (const point of records) {
-        const row = element("tr");
-        const contest = element("td");
-        contest.append(link(point.name, point.url));
-        row.append(
-          contest,
-          element("td", "", point.series),
-          element("td", "", number(point.rating)),
-          element("td", "", point.rank !== null ? number(point.rank) : "—"),
-          element("td", "", date(point.date))
-        );
-        rows.append(row);
-      }
-      showContest(records[0]);
       if (chart) chart.setOption(options(), true);
     }
 
@@ -226,7 +168,8 @@
           renderMode: "richText",
           formatter: ({ data, seriesName }) => {
             const point = data.contest;
-            return `${seriesName}\n${point.name}\n${date(point.date)} · Rating ${number(point.rating)}${
+            const ratingLabel = seriesName.startsWith("CodeChef ·") ? "Overall CodeChef rating" : "Rating";
+            return `${seriesName}\n${point.name}\n${date(point.date)} · ${ratingLabel} ${number(point.rating)}${
               point.rank !== null ? ` · Rank ${number(point.rank)}` : ""
             }`;
           },
@@ -268,7 +211,6 @@
       if (!window.echarts) throw new Error("Rating chart library unavailable");
       chart = window.echarts.init(container);
       chart.setOption(options());
-      chart.on("click", "series", (event) => showContest(event.data.contest));
       new ResizeObserver(() => chart.resize()).observe(container);
       new MutationObserver(() => chart.setOption(options())).observe(document.documentElement, {
         attributes: true,
@@ -279,9 +221,7 @@
       chart?.dispose();
       chart = undefined;
       container.hidden = true;
-      byId("rating-chart-note").hidden = true;
       byId("rating-chart-error").hidden = false;
-      document.querySelector(".coding-rating-history").open = true;
     }
   }
 
@@ -338,7 +278,7 @@
       problems = platforms.flatMap((p) => p.problems.map((row) => ({ ...row, platform: p })));
       problems.sort((a, b) => (b.solved_at || "").localeCompare(a.solved_at || "") || a.title.localeCompare(b.title));
       overview();
-      platformCards();
+      populatePlatformFilter();
       for (const id of ["filter", "search"]) {
         byId(id).addEventListener(id === "search" ? "input" : "change", () => {
           page = 0;
