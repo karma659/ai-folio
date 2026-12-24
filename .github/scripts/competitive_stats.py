@@ -6,7 +6,7 @@ import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urljoin
 
 import requests
 from bs4 import BeautifulSoup
@@ -199,6 +199,67 @@ def uva(handle):
     return {"count": len(rows), "problems": rows, "history": True, "url": PROFILE_URLS["uva"].format(uid)}
 
 
+def uva_author_url(user_id):
+    return f"https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=20&page=show_authorstats&userid={int(user_id)}"
+
+
+def uva_author_stats(handle, url, known_problems):
+    soup = BeautifulSoup(get(url).content, "html.parser")
+    user = next(
+        (heading for heading in soup.select(".contentheading") if heading.get_text(" ", strip=True).casefold().endswith(f"({handle.casefold()})")),
+        None,
+    )
+    if user is None:
+        raise ValueError("UVa author page does not match the configured handle")
+
+    solved_label = soup.find("td", string=re.compile(r"^\s*PROBLEMS SOLVED\s*$", re.I))
+    if solved_label is None:
+        raise ValueError("UVa author statistics are unavailable")
+    labels = solved_label.find_parent("tr")
+    values = labels.find_previous_sibling("tr")
+    if values is None:
+        raise ValueError("UVa author statistics totals are unavailable")
+    stats = dict(zip(
+        (cell.get_text(" ", strip=True).upper() for cell in labels.find_all("td", recursive=False)),
+        (int(cell.get_text(strip=True).replace(",", "")) for cell in values.find_all("td", recursive=False)[:3]),
+    ))
+    count = stats["PROBLEMS SOLVED"]
+    known_titles = {row["url"]: row["title"] for row in known_problems if row.get("url")}
+    rows = []
+    if count:
+        header = next(
+            tr for tr in soup.find_all("tr")
+            if [cell.get_text(strip=True) for cell in tr.find_all("th", recursive=False)]
+            == ["Problem", "Ranking", "Submission", "Date", "Run time"]
+        )
+        for tr in header.find_parent("table").select("tr.sectiontableentry1, tr.sectiontableentry2"):
+            cells = tr.find_all("td", recursive=False)
+            task = cells[0].find("a", href=True)
+            number = int(task.get_text(strip=True))
+            accepted = datetime.strptime(cells[3].get_text(strip=True), "%Y-%m-%d %H:%M:%S").date().isoformat()
+            problem_url = f"https://onlinejudge.org/external/{number // 100}/{number}.pdf"
+            title = known_titles.get(problem_url)
+            if not title:
+                title = f"Problem {number}"
+                try:
+                    page = BeautifulSoup(get(urljoin(url, task["href"])).content, "html.parser")
+                    heading = page.find("h3", string=re.compile(rf"^\s*{number}\s*-"))
+                    if heading:
+                        title = f"{number} · {heading.get_text(' ', strip=True).split('-', 1)[1].strip()}"
+                except requests.RequestException as error:
+                    print(f"UVa problem {number} title unavailable: {error}")
+            rows.append(problem(number, title, problem_url, accepted))
+    rows = unique(rows)
+    if len(rows) != count:
+        raise ValueError("UVa author page solved records do not match the reported total")
+    return {
+        "count": count,
+        "problems": rows,
+        "history": True,
+        "scope": f"{stats['SUBMISSIONS']:,} submissions · {stats['PROBLEMS TRIED']:,} problems tried",
+    }
+
+
 def atcoder(handle):
     base = "https://kenkoooo.com/atcoder"
     catalog = {row["id"]: row for row in get(f"{base}/resources/problems.json").json()}
@@ -342,7 +403,9 @@ def snapshot(profile, previous, offline=False):
     judge = profile["id"]
     handle = str(profile.get("handle") or "").strip()
     url_template = PROFILE_URLS.get(judge)
-    url = profile.get("url") or (url_template.format(quote(handle)) if handle and url_template and (judge not in {"uva", "cses"} or handle.isdigit()) else None)
+    author_id = profile.get("user_id") if judge == "uva" else None
+    author_url = uva_author_url(author_id) if author_id is not None else None
+    url = profile.get("url") or author_url or (url_template.format(quote(handle)) if handle and url_template and (judge not in {"uva", "cses"} or handle.isdigit()) else None)
     base = {"id": judge, "name": profile["name"], "handle": handle, "url": url, "count": None, "problems": [], "history": False}
     fallback = manual(profile)
     if not handle:
@@ -352,7 +415,13 @@ def snapshot(profile, previous, offline=False):
     if offline:
         return {**base, **(fallback or {"status": "unavailable"})}
     try:
-        data = ADAPTERS[judge](handle)
+        if author_url:
+            known = profile.get("problems", [])
+            if previous and previous.get("handle") == handle:
+                known = [*previous.get("problems", []), *known]
+            data = uva_author_stats(handle, author_url, known)
+        else:
+            data = ADAPTERS[judge](handle)
         if data["count"] < len(data["problems"]):
             raise ValueError("Problem list exceeds total")
         if "rating_series" not in data and previous and previous.get("handle") == handle and "rating_series" in previous:
@@ -361,7 +430,7 @@ def snapshot(profile, previous, offline=False):
     except (requests.RequestException, ValueError, TypeError, KeyError, IndexError, StopIteration) as error:
         print(f"{profile['name']} sync failed: {error}")
         if previous and previous.get("handle") == handle and previous.get("count") is not None:
-            return {**base, **previous, "name": profile["name"], "status": "stale"}
+            return {**base, **previous, "url": author_url or previous.get("url"), "name": profile["name"], "status": "stale"}
         if fallback:
             return {**base, **fallback}
         return {**base, "status": "unavailable"}

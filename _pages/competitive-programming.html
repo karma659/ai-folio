@@ -36,15 +36,20 @@ chart:
           <h2 id="coding-ratings-heading">Contest ratings</h2>
           <p class="coding-muted" id="coding-ratings-summary"></p>
         </div>
+        <div class="coding-control" id="coding-rating-view-control" hidden>
+          <label for="coding-rating-view">Chart view</label>
+          <select id="coding-rating-view">
+            <option value="all">All platforms</option>
+            <option value="codechef">CodeChef by format</option>
+          </select>
+        </div>
       </div>
       <div id="coding-ratings-content" hidden>
         <div class="coding-rating-legend" id="coding-rating-legend"></div>
         <div id="coding-rating-chart" class="coding-rating-chart" role="img" aria-label="Contest rating history by online judge"></div>
         <p id="coding-rating-chart-error" class="coding-note" hidden>Interactive chart unavailable. Contest results are listed below.</p>
         <div id="coding-rating-selection" class="coding-rating-selection" aria-live="polite"></div>
-        <p class="coding-note" id="coding-rating-chart-note">
-          Each point is a rated contest. Select a point for its contest name and rank. Ctrl-scroll or drag the time range to zoom.
-        </p>
+        <p class="coding-note" id="coding-rating-chart-note"></p>
         <details class="coding-rating-history">
           <summary>Contest history</summary>
           <div class="coding-table-scroll">
@@ -52,7 +57,7 @@ chart:
               <thead>
                 <tr>
                   <th scope="col">Contest</th>
-                  <th scope="col">Platform</th>
+                  <th id="coding-rating-series-heading" scope="col">Platform</th>
                   <th scope="col">Rating</th>
                   <th scope="col">Rank</th>
                   <th scope="col">Date</th>
@@ -109,11 +114,6 @@ chart:
         <button type="button" id="coding-next">Next</button>
       </div>
     </section>
-
-    <p class="coding-note coding-method">
-      Totals count distinct accepted problems per judge, including HackerRank’s Problem Solving badge. The problem list uses records available from
-      each platform. Public data is refreshed daily.
-    </p>
   </div>
 </div>
 

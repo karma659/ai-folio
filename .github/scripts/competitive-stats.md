@@ -4,7 +4,11 @@ The `coding` navigation page reads the static JSON snapshot at `assets/data/comp
 
 Contest ratings are displayed together on a time-based line chart with judge ratings, contest dates, ranks, and contest links when available. Automatic rated contest sources include CodeChef, HackerRank by category, LeetCode, AtCoder, and Codeforces. A series retains its last known history if its rating endpoint temporarily fails.
 
+The CodeChef chart view groups the same post-contest ratings by Long Challenge, Cook-Off, Lunchtime, Starters, and any other available formats.
+
 Configure public handles in `_data/competitive_profiles.json`. CodeChef, GeeksforGeeks, HackerRank, and LeetCode are populated. GeeksforGeeks provides dated accepted problems and a practice score. SPOJ blocks anonymous automated requests and also supports manual records. CodeChef and LeetCode may report a complete count alongside a partial problem list.
+
+UVa profiles with a numeric `user_id` refresh from the public Online Judge author statistics page. The configured handle must match the page. The checked-in solved-problem list provides a fallback for the `codegod` account.
 
 For any additional judge or private profile, add an entry with `id`, `name`, and optional `handle`, `url`, `solved_count`, `as_of` (YYYY-MM-DD), and `problems`. A problem record has a unique `id`, `title`, and optional `url`, `solved_at`, `rating`, and `tags`. A provided count must be an integer at least as large as the list. Use only verified accepted problems. Set `partial: true` if the recorded count is a confirmed minimum, and optionally use `scope` to describe its source. Manual data can also be the fallback for supported automatic sources. Do not enter passwords, API tokens, or private credentials.
 

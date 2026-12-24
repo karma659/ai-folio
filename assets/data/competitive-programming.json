@@ -601,7 +601,7 @@
       "id": "uva",
       "name": "UVa",
       "handle": "codegod",
-      "url": null,
+      "url": "https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=20&page=show_authorstats&userid=1181922",
       "count": 31,
       "problems": [
         {
@@ -792,10 +792,9 @@
         }
       ],
       "history": true,
-      "partial": false,
       "scope": "134 submissions · 34 problems tried",
-      "status": "manual",
-      "updated_at": "2026-12-24",
+      "status": "fresh",
+      "updated_at": "2026-12-24T13:03:56+00:00",
       "count_history": [
         {
           "date": "2026-12-24",

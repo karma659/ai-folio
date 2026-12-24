@@ -36,9 +36,9 @@
     return node;
   }
 
-  function dot(platform) {
+  function dot(platform, color = colors[platform.id] || "#8da4b3") {
     const node = element("span", "coding-dot");
-    node.style.setProperty("--judge-color", colors[platform.id] || "#8da4b3");
+    node.style.setProperty("--judge-color", color);
     node.setAttribute("aria-hidden", "true");
     return node;
   }
@@ -107,33 +107,42 @@
     }
   }
 
+  function codeChefFormats(entry) {
+    const groups = [
+      {
+        name: "Long Challenge",
+        color: colors.codechef,
+        code: /^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\d{2}/i,
+        title: /\blong (challenge|one|two)\b/i,
+      },
+      { name: "Cook-Off", color: "#f19e57", code: /^COOK/i, title: /\bcook[- ]?off\b/i },
+      { name: "Lunchtime", color: "#c681d9", code: /^LTIME/i, title: /\blunchtime\b/i },
+      { name: "Starters", color: "#55b6eb", code: /^START/i, title: /\bstarters\b/i },
+    ].map((group) => ({ ...group, platform: entry.platform, points: [] }));
+    const other = { name: "Other contests", color: "#8da4b3", platform: entry.platform, points: [] };
+    for (const point of entry.points) {
+      const group = groups.find((group) => group.code.test(point.id) || group.title.test(point.name)) || other;
+      group.points.push(point);
+    }
+    return [...groups, other].filter((group) => group.points.length);
+  }
+
   function contestRatings() {
-    const series = platforms.flatMap((platform) =>
+    const platformSeries = platforms.flatMap((platform) =>
       (platform.rating_series || [])
         .filter((entry) => entry.points.length)
         .map((entry) => ({ ...entry, platform, color: colors[platform.id] || "#8da4b3" }))
     );
-    const records = series
-      .flatMap((entry) => entry.points.map((point) => ({ ...point, series: entry.name })))
-      .sort((a, b) => b.date.localeCompare(a.date));
-    byId("rating-empty").hidden = !!records.length;
-    byId("ratings-content").hidden = !records.length;
-    if (!records.length) return;
-    byId("ratings-summary").textContent = `${number(records.length)} rated contests across ${number(series.length)} rating series`;
-
-    for (const entry of series) {
-      const card = element("div", "coding-rating-card");
-      const heading = element("span", "coding-rating-card-name");
-      heading.append(dot(entry.platform), document.createTextNode(entry.name));
-      const latest = entry.points.at(-1);
-      const peak = Math.max(...entry.points.map((point) => point.rating));
-      card.append(
-        heading,
-        element("strong", "", number(latest.rating)),
-        element("span", "coding-note", `Peak ${number(peak)} · ${number(entry.points.length)} ${entry.points.length === 1 ? "contest" : "contests"}`)
-      );
-      byId("rating-legend").append(card);
-    }
+    byId("rating-empty").hidden = !!platformSeries.length;
+    byId("ratings-content").hidden = !platformSeries.length;
+    if (!platformSeries.length) return;
+    const codeChef = platformSeries.find((entry) => entry.platform.id === "codechef");
+    const formats = codeChef ? codeChefFormats(codeChef) : [];
+    const view = byId("rating-view");
+    const container = byId("rating-chart");
+    byId("rating-view-control").hidden = !formats.length;
+    let series = platformSeries;
+    let chart;
 
     function showContest(point) {
       const selection = byId("rating-selection");
@@ -147,75 +156,117 @@
       );
     }
 
-    for (const point of records) {
-      const row = element("tr");
-      const contest = element("td");
-      contest.append(link(point.name, point.url));
-      row.append(
-        contest,
-        element("td", "", point.series),
-        element("td", "", number(point.rating)),
-        element("td", "", point.rank !== null ? number(point.rank) : "—"),
-        element("td", "", date(point.date))
-      );
-      byId("rating-rows").append(row);
-    }
-    showContest(records[0]);
+    function renderView() {
+      const byFormat = view.value === "codechef" && formats.length > 0;
+      series = byFormat ? formats : platformSeries;
+      const records = series
+        .flatMap((entry) => entry.points.map((point) => ({ ...point, series: entry.name })))
+        .sort((a, b) => b.date.localeCompare(a.date));
+      byId("ratings-summary").textContent = byFormat
+        ? `${number(records.length)} CodeChef contests across ${number(series.length)} formats`
+        : `${number(records.length)} rated contests across ${number(series.length)} rating series`;
+      byId("rating-series-heading").textContent = byFormat ? "Format" : "Platform";
+      const guide = "Select a point for its contest name and rank. Ctrl-scroll or drag the time range to zoom.";
+      byId("rating-chart-note").textContent = byFormat
+        ? `Each line shows your overall CodeChef rating after contests of that format. ${guide}`
+        : `Each point is a rated contest. ${guide}`;
+      container.setAttribute("aria-label", byFormat ? "CodeChef contest ratings by format" : "Contest rating history by online judge");
 
-    const container = byId("rating-chart");
+      const cards = byId("rating-legend");
+      cards.replaceChildren();
+      for (const entry of series) {
+        const card = element("div", "coding-rating-card");
+        const heading = element("span", "coding-rating-card-name");
+        heading.append(dot(entry.platform, entry.color), document.createTextNode(entry.name));
+        const latest = entry.points.at(-1);
+        const peak = Math.max(...entry.points.map((point) => point.rating));
+        card.append(
+          heading,
+          element("strong", "", number(latest.rating)),
+          element(
+            "span",
+            "coding-note",
+            `Peak ${number(peak)} · ${number(entry.points.length)} ${entry.points.length === 1 ? "contest" : "contests"}`
+          )
+        );
+        cards.append(card);
+      }
+
+      const rows = byId("rating-rows");
+      rows.replaceChildren();
+      for (const point of records) {
+        const row = element("tr");
+        const contest = element("td");
+        contest.append(link(point.name, point.url));
+        row.append(
+          contest,
+          element("td", "", point.series),
+          element("td", "", number(point.rating)),
+          element("td", "", point.rank !== null ? number(point.rank) : "—"),
+          element("td", "", date(point.date))
+        );
+        rows.append(row);
+      }
+      showContest(records[0]);
+      if (chart) chart.setOption(options(), true);
+    }
+
+    function options() {
+      const style = getComputedStyle(container);
+      const foreground = style.color;
+      const border = style.getPropertyValue("--coding-border").trim();
+      return {
+        useUTC: true,
+        animation: false,
+        textStyle: { color: foreground, fontFamily: style.fontFamily },
+        legend: { type: "scroll", top: 0, textStyle: { color: foreground } },
+        grid: { left: 52, right: 18, top: 48, bottom: 63 },
+        tooltip: {
+          trigger: "item",
+          renderMode: "richText",
+          formatter: ({ data, seriesName }) => {
+            const point = data.contest;
+            return `${seriesName}\n${point.name}\n${date(point.date)} · Rating ${number(point.rating)}${
+              point.rank !== null ? ` · Rank ${number(point.rank)}` : ""
+            }`;
+          },
+        },
+        xAxis: {
+          type: "time",
+          axisLabel: { color: foreground, hideOverlap: true },
+          axisLine: { lineStyle: { color: border } },
+          splitLine: { show: false },
+        },
+        yAxis: {
+          type: "value",
+          scale: true,
+          name: "Rating",
+          nameTextStyle: { color: foreground },
+          axisLabel: { color: foreground },
+          splitLine: { lineStyle: { color: border } },
+        },
+        dataZoom: [
+          { type: "inside", xAxisIndex: 0, zoomOnMouseWheel: "ctrl", moveOnMouseMove: true },
+          { type: "slider", xAxisIndex: 0, height: 22, bottom: 5, borderColor: border, textStyle: { color: foreground } },
+        ],
+        series: series.map((entry) => ({
+          name: entry.name,
+          type: "line",
+          symbol: "circle",
+          symbolSize: 7,
+          showSymbol: true,
+          lineStyle: { width: 2.5, color: entry.color },
+          itemStyle: { color: entry.color },
+          data: entry.points.map((point) => ({ value: [Date.parse(point.date), point.rating], contest: { ...point, series: entry.name } })),
+        })),
+      };
+    }
+
+    renderView();
+    view.addEventListener("change", renderView);
     try {
       if (!window.echarts) throw new Error("Rating chart library unavailable");
-      const chart = window.echarts.init(container);
-      function options() {
-        const style = getComputedStyle(container);
-        const foreground = style.color;
-        const border = style.getPropertyValue("--coding-border").trim();
-        return {
-          useUTC: true,
-          animation: false,
-          textStyle: { color: foreground, fontFamily: style.fontFamily },
-          legend: { type: "scroll", top: 0, textStyle: { color: foreground } },
-          grid: { left: 52, right: 18, top: 48, bottom: 63 },
-          tooltip: {
-            trigger: "item",
-            renderMode: "richText",
-            formatter: ({ data, seriesName }) => {
-              const point = data.contest;
-              return `${seriesName}\n${point.name}\n${date(point.date)} · Rating ${number(point.rating)}${
-                point.rank !== null ? ` · Rank ${number(point.rank)}` : ""
-              }`;
-            },
-          },
-          xAxis: {
-            type: "time",
-            axisLabel: { color: foreground, hideOverlap: true },
-            axisLine: { lineStyle: { color: border } },
-            splitLine: { show: false },
-          },
-          yAxis: {
-            type: "value",
-            scale: true,
-            name: "Rating",
-            nameTextStyle: { color: foreground },
-            axisLabel: { color: foreground },
-            splitLine: { lineStyle: { color: border } },
-          },
-          dataZoom: [
-            { type: "inside", xAxisIndex: 0, zoomOnMouseWheel: "ctrl", moveOnMouseMove: true },
-            { type: "slider", xAxisIndex: 0, height: 22, bottom: 5, borderColor: border, textStyle: { color: foreground } },
-          ],
-          series: series.map((entry) => ({
-            name: entry.name,
-            type: "line",
-            symbol: "circle",
-            symbolSize: 7,
-            showSymbol: true,
-            lineStyle: { width: 2.5, color: entry.color },
-            itemStyle: { color: entry.color },
-            data: entry.points.map((point) => ({ value: [Date.parse(point.date), point.rating], contest: { ...point, series: entry.name } })),
-          })),
-        };
-      }
+      chart = window.echarts.init(container);
       chart.setOption(options());
       chart.on("click", "series", (event) => showContest(event.data.contest));
       new ResizeObserver(() => chart.resize()).observe(container);
@@ -225,6 +276,8 @@
       });
     } catch (error) {
       console.warn(error);
+      chart?.dispose();
+      chart = undefined;
       container.hidden = true;
       byId("rating-chart-note").hidden = true;
       byId("rating-chart-error").hidden = false;

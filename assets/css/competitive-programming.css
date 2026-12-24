@@ -332,10 +332,6 @@
   font-size: 0.78rem;
   margin-top: 1rem;
 }
-.coding-dashboard .coding-method {
-  margin: 0.9rem 0 0;
-}
-
 html[data-theme="light"] .coding-dashboard {
   --coding-green: #127344;
 }
