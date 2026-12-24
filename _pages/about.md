@@ -31,7 +31,7 @@ I enjoy applying code to finance. I am currently a Graduate Teaching Assistant f
 Check out my [projects](/ai-folio/projects/) page for project writeups and my experience as an IQC national finalist 🚀.
 
  
-Please feel free to contact me on [LinkedIn](https://www.linkedin.com/in/karmakarakash659/).
+Please feel free to contact me on [LinkedIn](https://www.linkedin.com/in/karmakarakash/).
 
 
 <!--  [Font Awesome icons](https://fontawesome.com/)  [Academicons](https://jpswalsh.github.io/academicons/) -->
