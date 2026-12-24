@@ -626,23 +626,146 @@
     {
       "id": "leetcode",
       "name": "LeetCode",
-      "handle": "captainjacksparrow",
-      "url": "https://leetcode.com/u/captainjacksparrow/",
-      "count": 3,
+      "handle": "amourex",
+      "url": "https://leetcode.com/u/amourex/",
+      "count": 402,
       "problems": [],
       "history": false,
       "rating_series": [
         {
           "name": "LeetCode",
-          "points": []
+          "points": [
+            {
+              "id": "1601778600",
+              "name": "Weekly Contest 209",
+              "date": "2020-10-04",
+              "rating": 1436.296,
+              "rank": 7461,
+              "url": "https://leetcode.com/contest/weekly-contest-209/"
+            },
+            {
+              "id": "1604197800",
+              "name": "Weekly Contest 213",
+              "date": "2020-11-01",
+              "rating": 1368.215,
+              "rank": 8588,
+              "url": "https://leetcode.com/contest/weekly-contest-213/"
+            },
+            {
+              "id": "1631975400",
+              "name": "Biweekly Contest 61",
+              "date": "2021-09-18",
+              "rating": 1369.346,
+              "rank": 4722,
+              "url": "https://leetcode.com/contest/biweekly-contest-61/"
+            },
+            {
+              "id": "1654957800",
+              "name": "Biweekly Contest 80",
+              "date": "2022-06-11",
+              "rating": 1395.756,
+              "rank": 8369,
+              "url": "https://leetcode.com/contest/biweekly-contest-80/"
+            },
+            {
+              "id": "1655605800",
+              "name": "Weekly Contest 298",
+              "date": "2022-06-19",
+              "rating": 1424.449,
+              "rank": 8248,
+              "url": "https://leetcode.com/contest/weekly-contest-298/"
+            },
+            {
+              "id": "1657377000",
+              "name": "Biweekly Contest 82",
+              "date": "2022-07-09",
+              "rating": 1477.132,
+              "rank": 4147,
+              "url": "https://leetcode.com/contest/biweekly-contest-82/"
+            },
+            {
+              "id": "1659234600",
+              "name": "Weekly Contest 304",
+              "date": "2022-07-31",
+              "rating": 1540.381,
+              "rank": 3376,
+              "url": "https://leetcode.com/contest/weekly-contest-304/"
+            },
+            {
+              "id": "1660444200",
+              "name": "Weekly Contest 306",
+              "date": "2022-08-14",
+              "rating": 1536.031,
+              "rank": 10159,
+              "url": "https://leetcode.com/contest/weekly-contest-306/"
+            },
+            {
+              "id": "1661005800",
+              "name": "Biweekly Contest 85",
+              "date": "2022-08-20",
+              "rating": 1520.991,
+              "rank": 10700,
+              "url": "https://leetcode.com/contest/biweekly-contest-85/"
+            },
+            {
+              "id": "1661653800",
+              "name": "Weekly Contest 308",
+              "date": "2022-08-28",
+              "rating": 1538.513,
+              "rank": 7104,
+              "url": "https://leetcode.com/contest/weekly-contest-308/"
+            },
+            {
+              "id": "1662215400",
+              "name": "Biweekly Contest 86",
+              "date": "2022-09-03",
+              "rating": 1587.257,
+              "rank": 3047,
+              "url": "https://leetcode.com/contest/biweekly-contest-86/"
+            },
+            {
+              "id": "1662258600",
+              "name": "Weekly Contest 309",
+              "date": "2022-09-04",
+              "rating": 1567.203,
+              "rank": 13213,
+              "url": "https://leetcode.com/contest/weekly-contest-309/"
+            },
+            {
+              "id": "1663468200",
+              "name": "Weekly Contest 311",
+              "date": "2022-09-18",
+              "rating": 1590.262,
+              "rank": 6122,
+              "url": "https://leetcode.com/contest/weekly-contest-311/"
+            },
+            {
+              "id": "1667701800",
+              "name": "Weekly Contest 318",
+              "date": "2022-11-06",
+              "rating": 1564.387,
+              "rank": 12893,
+              "url": "https://leetcode.com/contest/weekly-contest-318/"
+            },
+            {
+              "id": "1738463400",
+              "name": "Weekly Contest 435",
+              "date": "2025-02-02",
+              "rating": 1566.748,
+              "rank": 9372,
+              "url": "https://leetcode.com/contest/weekly-contest-435/"
+            }
+          ]
         }
       ],
+      "rating": 1567,
+      "max_rating": 1590,
       "status": "fresh",
-      "updated_at": "2026-12-24T11:56:09+00:00",
+      "updated_at": "2026-12-24T11:58:54+00:00",
       "count_history": [
         {
           "date": "2026-12-24",
-          "count": 3
+          "count": 402
         }
       ]
     },
