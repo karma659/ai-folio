@@ -598,16 +598,6 @@
       ]
     },
     {
-      "id": "cses",
-      "name": "CSES",
-      "handle": "",
-      "url": null,
-      "count": null,
-      "problems": [],
-      "history": false,
-      "status": "unconfigured"
-    },
-    {
       "id": "uva",
       "name": "UVa",
       "handle": "codegod",
