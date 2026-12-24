@@ -103,6 +103,225 @@
     }
   }
 
+  function trend() {
+    const day = 86400000;
+    const metric = byId("trend-metric");
+    const judge = byId("trend-platform");
+    const range = byId("trend-range");
+    const canvas = byId("trend-chart");
+    const context = canvas.getContext("2d");
+    const plot = byId("trend-plot");
+    let points = [];
+    let active = -1;
+    let xPositions = [];
+
+    function datedSolves(selected) {
+      const sources = selected.filter((p) => p.history && p.problems.some((row) => row.solved_at));
+      const daily = new Map();
+      for (const p of sources) {
+        for (const row of p.problems) {
+          if (!row.solved_at) continue;
+          const time = Date.parse(row.solved_at);
+          daily.set(time, (daily.get(time) || 0) + 1);
+        }
+      }
+      let count = 0;
+      const values = [...daily].sort(([a], [b]) => a - b).map(([time, solved]) => ({ time, count: (count += solved) }));
+      if (values.length) values.unshift({ time: values[0].time - day, count: 0 });
+      return { sources, values };
+    }
+
+    function recordedTotals(selected) {
+      const sources = selected.filter((p) => Number.isInteger(p.count) && p.updated_at);
+      const observations = new Map();
+      for (const p of sources) {
+        const history = p.count_history || [];
+        const latest = { date: p.updated_at.slice(0, 10), count: p.count };
+        for (const row of [...history, latest]) {
+          const time = Date.parse(row.date);
+          if (!observations.has(time)) observations.set(time, new Map());
+          observations.get(time).set(p.id, row.count);
+        }
+      }
+      const known = new Map();
+      const values = [];
+      for (const [time, updates] of [...observations].sort(([a], [b]) => a - b)) {
+        for (const [id, count] of updates) known.set(id, count);
+        if (known.size === sources.length) values.push({ time, count: [...known.values()].reduce((sum, count) => sum + count, 0) });
+      }
+      return { sources, values };
+    }
+
+    function showReading(index) {
+      const point = points[index];
+      if (!point) return;
+      const difference = point.count - points[0].count;
+      byId("trend-value").textContent = number(point.count);
+      const change = byId("trend-change");
+      change.textContent = points.length > 1 ? `${difference >= 0 ? "+" : "−"}${number(Math.abs(difference))} in range` : "";
+      change.classList.toggle("negative", difference < 0);
+      byId("trend-date").textContent = date(new Date(point.time).toISOString());
+    }
+
+    function draw() {
+      if (!points.length || plot.hidden) return;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+      const scale = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      const style = getComputedStyle(canvas);
+      const green = style.getPropertyValue("--coding-green").trim();
+      const grid = style.getPropertyValue("--coding-border").trim();
+      const left = 42;
+      const right = width - 13;
+      const top = 15;
+      const bottom = height - 28;
+      const start = points[0].time;
+      const end = points.at(-1).time;
+      const maximum = Math.max(1, ...points.map((p) => p.count));
+      const step = Math.max(1, Math.ceil(maximum / 4));
+      const upper = step * 4;
+      const x = (time) => (end === start ? (left + right) / 2 : left + ((time - start) / (end - start)) * (right - left));
+      const y = (value) => bottom - (value / upper) * (bottom - top);
+      xPositions = points.map((p) => x(p.time));
+      context.font = "11px system-ui, sans-serif";
+      context.textAlign = "right";
+      context.textBaseline = "middle";
+      for (let tick = 0; tick <= 4; tick++) {
+        const value = tick * step;
+        context.strokeStyle = grid;
+        context.beginPath();
+        context.moveTo(left, y(value));
+        context.lineTo(right, y(value));
+        context.stroke();
+        context.fillStyle = style.color;
+        context.globalAlpha = 0.7;
+        context.fillText(number(value), left - 7, y(value));
+        context.globalAlpha = 1;
+      }
+      context.textAlign = "center";
+      for (let i = 0, ticks = end === start ? 1 : width > 520 ? 5 : 3; i < ticks; i++) {
+        const time = ticks === 1 ? start : start + ((end - start) * i) / (ticks - 1);
+        const label = new Date(time).toLocaleDateString("en-US", {
+          month: "short",
+          year: "2-digit",
+          ...(end - start < day * 90 ? { day: "numeric" } : {}),
+          timeZone: "UTC",
+        });
+        const position = Math.max(left, Math.min(right, x(time)));
+        context.fillStyle = style.color;
+        context.globalAlpha = 0.7;
+        context.textAlign = i === 0 && ticks > 1 ? "left" : i === ticks - 1 && ticks > 1 ? "right" : "center";
+        context.fillText(label, position, bottom + 15);
+        context.globalAlpha = 1;
+      }
+
+      if (points.length > 1) {
+        context.beginPath();
+        context.moveTo(xPositions[0], y(points[0].count));
+        for (let i = 1; i < points.length; i++) {
+          context.lineTo(xPositions[i], y(points[i - 1].count));
+          context.lineTo(xPositions[i], y(points[i].count));
+        }
+        context.strokeStyle = green;
+        context.lineWidth = 2;
+        context.stroke();
+        context.lineTo(xPositions.at(-1), bottom);
+        context.lineTo(xPositions[0], bottom);
+        context.closePath();
+        const gradient = context.createLinearGradient(0, top, 0, bottom);
+        gradient.addColorStop(0, green);
+        gradient.addColorStop(1, "transparent");
+        context.fillStyle = gradient;
+        context.globalAlpha = 0.2;
+        context.fill();
+        context.globalAlpha = 1;
+      }
+      const index = active >= 0 ? active : points.length - 1;
+      const position = xPositions[index];
+      if (active >= 0 && points.length > 1) {
+        context.strokeStyle = grid;
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(position, top);
+        context.lineTo(position, bottom);
+        context.stroke();
+      }
+      context.fillStyle = green;
+      context.beginPath();
+      context.arc(position, y(points[index].count), 4, 0, Math.PI * 2);
+      context.fill();
+      showReading(index);
+    }
+
+    function update() {
+      const selected = judge.value === "all" ? platforms : platforms.filter((p) => p.id === judge.value);
+      const historical = metric.value === "solves";
+      const { sources, values } = historical ? datedSolves(selected) : recordedTotals(selected);
+      points = values;
+      if (range.value !== "all" && values.length) {
+        const cutoff = values.at(-1).time - Number(range.value) * day;
+        points = values.filter((p) => p.time >= cutoff);
+        const earlier = values.findLast((p) => p.time < cutoff);
+        if (earlier) points.unshift({ time: cutoff, count: earlier.count });
+      }
+      active = -1;
+      plot.hidden = !points.length;
+      byId("trend-empty").hidden = !!points.length;
+      byId("trend-empty").textContent = "No history is available for this selection yet.";
+      byId("trend-description").textContent = historical
+        ? "Cumulative distinct problems accepted over time"
+        : "Solved counts observed during daily refreshes";
+      const names = sources.map((p) => p.name).join(", ");
+      byId("trend-source").textContent = historical
+        ? sources.length
+          ? `Dated first acceptances from ${names}. Other platforms appear in recorded totals when their solved counts are available.`
+          : "This platform has no complete public acceptance history. Try recorded totals."
+        : sources.length
+          ? `Recorded totals from ${names}. The trend starts when each included platform has an observed count; latest known totals are carried forward between updates.`
+          : "Awaiting a reported solved count.";
+      if (!historical && points.length === 1) byId("trend-source").textContent += " The line will grow as new daily observations arrive.";
+      canvas.setAttribute(
+        "aria-label",
+        points.length
+          ? `${number(points.at(-1).count)} solved. ${byId("trend-description").textContent}. Use left and right arrow keys to explore observations.`
+          : "No observations"
+      );
+      draw();
+    }
+
+    for (const p of platforms) {
+      const option = element("option", "", p.name);
+      option.value = p.id;
+      judge.append(option);
+    }
+    if (!datedSolves(platforms).values.length) metric.value = "totals";
+    for (const control of [metric, judge, range]) control.addEventListener("change", update);
+    canvas.addEventListener("pointermove", (event) => {
+      if (!points.length) return;
+      const position = event.clientX - canvas.getBoundingClientRect().left;
+      active = xPositions.reduce((best, x, i) => (Math.abs(x - position) < Math.abs(xPositions[best] - position) ? i : best), 0);
+      draw();
+    });
+    canvas.addEventListener("pointerleave", () => {
+      active = -1;
+      draw();
+    });
+    canvas.addEventListener("keydown", (event) => {
+      if (!points.length || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      const index = active < 0 ? points.length - 1 : active;
+      active = Math.min(points.length - 1, Math.max(0, index + (event.key === "ArrowLeft" ? -1 : 1)));
+      draw();
+    });
+    new ResizeObserver(draw).observe(canvas);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    update();
+  }
+
   function activity() {
     const sources = platforms.filter((p) => p.history && p.problems.some((row) => row.solved_at));
     const dated = sources.flatMap((p) => p.problems).filter((row) => row.solved_at);
@@ -224,6 +443,7 @@
       problems.sort((a, b) => (b.solved_at || "").localeCompare(a.solved_at || "") || a.title.localeCompare(b.title));
       overview();
       platformCards();
+      trend();
       activity();
       for (const id of ["filter", "search"]) {
         byId(id).addEventListener(id === "search" ? "input" : "change", () => {

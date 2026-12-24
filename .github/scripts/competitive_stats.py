@@ -203,7 +203,8 @@ def manual(profile):
         return None
     if isinstance(count, bool) or not isinstance(count, int) or count < len(rows):
         raise ValueError(f"Invalid manual count for {profile['name']}")
-    return {"count": count, "problems": rows, "history": False, "status": "manual", "updated_at": profile.get("as_of")}
+    has_history = len(rows) == count and all(row.get("solved_at") for row in rows)
+    return {"count": count, "problems": rows, "history": has_history, "status": "manual", "updated_at": profile.get("as_of")}
 
 
 ADAPTERS = {"codeforces": codeforces, "codechef": codechef, "uva": uva, "atcoder": atcoder, "leetcode": leetcode, "hackerrank": hackerrank}
@@ -245,6 +246,22 @@ def read_previous(path):
     return {}
 
 
+def record_count_history(current, previous):
+    """Remember one observed solved total per UTC day without inventing history."""
+    counts = {}
+    if previous and previous.get("handle") == current.get("handle"):
+        for point in previous.get("count_history", []):
+            counts[point["date"]] = point["count"]
+        if previous.get("count") is not None and previous.get("updated_at"):
+            counts[previous["updated_at"][:10]] = previous["count"]
+    if current.get("status") == "manual" and not current.get("updated_at"):
+        same_count = previous and previous.get("handle") == current.get("handle") and previous.get("count") == current["count"]
+        current["updated_at"] = (previous.get("updated_at") if same_count else None) or today()
+    if current.get("count") is not None and current.get("updated_at"):
+        counts[current["updated_at"][:10]] = current["count"]
+    return {**current, "count_history": [{"date": day, "count": count} for day, count in sorted(counts.items())]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--previous", type=Path)
@@ -256,7 +273,11 @@ def main():
         if (candidate.get("updated_at") or "") >= (existing.get("updated_at") or ""):
             previous[judge] = candidate
     profiles = json.loads(CONFIG.read_text())
-    data = {"platforms": [snapshot(profile, previous.get(profile["id"]), args.offline) for profile in profiles]}
+    data = {"platforms": []}
+    for profile in profiles:
+        last = previous.get(profile["id"])
+        current = snapshot(profile, last, args.offline)
+        data["platforms"].append(record_count_history(current, last))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 

@@ -28,6 +28,55 @@ description: My competitive programming journey across online judges.
       </div>
     </section>
 
+    <section class="coding-panel coding-section coding-trend" aria-labelledby="coding-trend-heading">
+      <div class="coding-section-heading">
+        <div>
+          <h2 id="coding-trend-heading">Solving progress</h2>
+          <p class="coding-muted" id="coding-trend-description"></p>
+        </div>
+        <div class="coding-filters">
+          <div class="coding-control">
+            <label for="coding-trend-metric">History</label>
+            <select id="coding-trend-metric">
+              <option value="solves">Dated solves</option>
+              <option value="totals">Recorded totals</option>
+            </select>
+          </div>
+          <div class="coding-control">
+            <label for="coding-trend-platform">Platform</label>
+            <select id="coding-trend-platform">
+              <option value="all">All platforms</option>
+            </select>
+          </div>
+          <div class="coding-control">
+            <label for="coding-trend-range">Range</label>
+            <select id="coding-trend-range">
+              <option value="all">All time</option>
+              <option value="365">1 year</option>
+              <option value="90">3 months</option>
+              <option value="30">1 month</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="coding-trend-plot" class="coding-trend-plot" hidden>
+        <div class="coding-trend-reading">
+          <strong id="coding-trend-value"></strong>
+          <span id="coding-trend-change"></span>
+          <span id="coding-trend-date"></span>
+        </div>
+        <canvas
+          id="coding-trend-chart"
+          class="coding-trend-chart"
+          tabindex="0"
+          role="img"
+          aria-label="Cumulative problems solved over time. Use left and right arrow keys to explore observations."
+        ></canvas>
+      </div>
+      <p id="coding-trend-empty" class="coding-empty" hidden></p>
+      <p id="coding-trend-source" class="coding-note"></p>
+    </section>
+
     <section aria-labelledby="coding-platforms-heading" class="coding-section">
       <h2 id="coding-platforms-heading">Platforms</h2>
       <div class="coding-platforms" id="coding-platforms"></div>

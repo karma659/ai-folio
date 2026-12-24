@@ -172,6 +172,48 @@
 .coding-dashboard .coding-section-heading h2 {
   margin: 0 0 0.2rem;
 }
+.coding-dashboard .coding-trend-plot {
+  min-width: 0;
+  margin-bottom: 0.8rem;
+}
+
+.coding-dashboard .coding-trend-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.7rem;
+}
+
+.coding-dashboard .coding-trend-reading strong {
+  font-size: 2.1rem;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+
+.coding-dashboard #coding-trend-change {
+  color: var(--coding-green);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.coding-dashboard #coding-trend-change.negative {
+  color: #ed8796;
+}
+
+.coding-dashboard #coding-trend-date {
+  font-size: 0.78rem;
+  opacity: 0.7;
+}
+
+.coding-dashboard .coding-trend-chart {
+  display: block;
+  width: 100%;
+  height: 250px;
+  margin-top: 0.6rem;
+  touch-action: pan-y;
+}
+
 .coding-dashboard .coding-filters {
   display: flex;
   flex-wrap: wrap;
