@@ -12,6 +12,7 @@
     cses: "#a8a2f3",
     uva: "#ed8796",
     leetcode: "#e6c05a",
+    geeksforgeeks: "#78c8c7",
     atcoder: "#8cd2b1",
     spoj: "#78c8c7",
     hackerrank: "#64d58f",

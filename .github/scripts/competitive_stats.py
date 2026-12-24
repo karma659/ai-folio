@@ -22,6 +22,7 @@ PROFILE_URLS = {
     "cses": "https://cses.fi/problemset/user/{}/",
     "uva": "https://uhunt.onlinejudge.org/id/{}",
     "leetcode": "https://leetcode.com/u/{}/",
+    "geeksforgeeks": "https://www.geeksforgeeks.org/profile/{}",
     "atcoder": "https://atcoder.jp/users/{}",
     "spoj": "https://www.spoj.com/users/{}/",
     "hackerrank": "https://www.hackerrank.com/profile/{}",
@@ -269,6 +270,36 @@ def leetcode(handle):
     return result
 
 
+def geeksforgeeks(handle):
+    headers = {"Origin": "https://www.geeksforgeeks.org", "Referer": PROFILE_URLS["geeksforgeeks"].format(quote(handle))}
+    profile = get(
+        "https://authapi.geeksforgeeks.org/api-get/user-profile-info/",
+        params={"handle": handle, "article_count": "false", "redirect": "true"},
+        headers=headers,
+    ).json()["data"]
+    response = SESSION.post(
+        "https://practiceapi.geeksforgeeks.org/api/v1/user/problems/submissions/",
+        json={"handle": handle, "requestType": "", "year": "", "month": ""},
+        headers=headers,
+        timeout=30,
+    )
+    response.raise_for_status()
+    submissions = response.json()
+    if submissions["status"] != "success":
+        raise ValueError("GeeksforGeeks solved problems are unavailable")
+    rows = unique([
+        problem(key, entry["pname"], f"https://www.geeksforgeeks.org/problems/{quote(entry['slug'])}",
+                (entry.get("user_subtime") or "")[:10] or None, tags=[difficulty])
+        for difficulty, solved in submissions["result"].items()
+        for key, entry in solved.items()
+    ])
+    count = max(int(profile["total_problems_solved"]), int(submissions["count"]), len(rows))
+    result = {"count": count, "problems": rows, "history": len(rows) == count and all(row["solved_at"] for row in rows)}
+    if profile.get("score") is not None:
+        result["scope"] = f"Coding score {int(profile['score']):,}"
+    return result
+
+
 def hackerrank(handle):
     soup = BeautifulSoup(get(PROFILE_URLS["hackerrank"].format(quote(handle))).text, "html.parser")
     initial = soup.select_one("script#initialData")
@@ -304,7 +335,7 @@ def manual(profile):
     }
 
 
-ADAPTERS = {"codeforces": codeforces, "codechef": codechef, "uva": uva, "atcoder": atcoder, "leetcode": leetcode, "hackerrank": hackerrank}
+ADAPTERS = {"codeforces": codeforces, "codechef": codechef, "uva": uva, "atcoder": atcoder, "leetcode": leetcode, "geeksforgeeks": geeksforgeeks, "hackerrank": hackerrank}
 
 
 def snapshot(profile, previous, offline=False):
