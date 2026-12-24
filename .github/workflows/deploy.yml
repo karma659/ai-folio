@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - "assets/**"
+      - "_data/competitive_profiles.json"
+      - ".github/scripts/competitive_stats.py"
       - "_sass/**"
       - "_scripts/**"
       - "**.bib"
@@ -36,6 +38,8 @@ on:
       - main
     paths:
       - "assets/**"
+      - "_data/competitive_profiles.json"
+      - ".github/scripts/competitive_stats.py"
       - "_sass/**"
       - "_scripts/**"
       - "**.bib"
@@ -60,6 +64,8 @@ on:
       - "!INSTALL.md"
       - "!README.md"
   workflow_dispatch:
+  schedule:
+    - cron: "23 8 * * *"
 
 permissions:
   contents: write
@@ -81,6 +87,15 @@ jobs:
         with:
           python-version: "3.13"
           cache: "pip" # caching pip dependencies
+      - name: Refresh competitive programming statistics
+        if: github.event_name != 'pull_request'
+        run: |
+          python -m pip install requests beautifulsoup4
+          previous="$RUNNER_TEMP/competitive-programming.json"
+          if git fetch --depth=1 origin gh-pages; then
+            git show FETCH_HEAD:assets/data/competitive-programming.json > "$previous" || rm -f "$previous"
+          fi
+          python .github/scripts/competitive_stats.py --previous "$previous"
       - name: Update _config.yml ⚙️
         uses: fjogeleit/yaml-update-action@main
         with:

@@ -1,0 +1,120 @@
+---
+layout: page
+title: coding
+permalink: /competitive-programming/
+nav: true
+nav_order: 4
+description: My competitive programming journey across online judges.
+chart:
+  echarts: true
+---
+
+<link rel="stylesheet" href="{{ '/assets/css/competitive-programming.css' | relative_url }}" />
+
+<div class="coding-dashboard" id="coding-dashboard" data-source="{{ '/assets/data/competitive-programming.json' | relative_url }}">
+  <noscript><p>JavaScript is required to display the problem-solving dashboard.</p></noscript>
+  <p id="coding-status" class="coding-muted" role="status">Loading problem-solving statistics…</p>
+
+  <div id="coding-content" hidden>
+    <section class="coding-panel coding-overview" aria-label="Problem-solving overview">
+      <div>
+        <p class="coding-label">Problems solved</p>
+        <p class="coding-total" id="coding-total">—</p>
+        <p class="coding-muted" id="coding-coverage"></p>
+      </div>
+      <div class="coding-distribution">
+        <h2>By online judge</h2>
+        <div class="coding-segments" id="coding-segments" role="img" aria-label="Distribution of solved problems"></div>
+        <ul class="coding-legend" id="coding-legend"></ul>
+        <p class="coding-note" id="coding-updated"></p>
+      </div>
+    </section>
+
+    <section class="coding-panel coding-section coding-ratings" aria-labelledby="coding-ratings-heading">
+      <div class="coding-section-heading">
+        <div>
+          <h2 id="coding-ratings-heading">Contest ratings</h2>
+          <p class="coding-muted" id="coding-ratings-summary"></p>
+        </div>
+        <div class="coding-control" id="coding-rating-view-control" hidden>
+          <label for="coding-rating-view">Chart view</label>
+          <select id="coding-rating-view">
+            <option value="all">All platforms</option>
+            <option value="codechef">CodeChef by format</option>
+          </select>
+        </div>
+      </div>
+      <div id="coding-ratings-content" hidden>
+        <div class="coding-rating-legend" id="coding-rating-legend"></div>
+        <div id="coding-rating-chart" class="coding-rating-chart" role="img" aria-label="Contest rating history by online judge"></div>
+        <p id="coding-rating-chart-error" class="coding-note" hidden>Interactive chart unavailable. Contest results are listed below.</p>
+        <div id="coding-rating-selection" class="coding-rating-selection" aria-live="polite"></div>
+        <p class="coding-note" id="coding-rating-chart-note"></p>
+        <details class="coding-rating-history">
+          <summary>Contest history</summary>
+          <div class="coding-table-scroll">
+            <table class="coding-table">
+              <thead>
+                <tr>
+                  <th scope="col">Contest</th>
+                  <th id="coding-rating-series-heading" scope="col">Platform</th>
+                  <th scope="col">Rating</th>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Date</th>
+                </tr>
+              </thead>
+              <tbody id="coding-rating-rows"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      <p id="coding-rating-empty" class="coding-empty" hidden>No rated contests have been recorded yet.</p>
+    </section>
+
+    <section aria-labelledby="coding-platforms-heading" class="coding-section">
+      <h2 id="coding-platforms-heading">Platforms</h2>
+      <div class="coding-platforms" id="coding-platforms"></div>
+    </section>
+
+    <section class="coding-panel coding-section" aria-labelledby="coding-problems-heading" id="coding-problems">
+      <div class="coding-section-heading">
+        <div>
+          <h2 id="coding-problems-heading">Solved problems</h2>
+          <p class="coding-muted" id="coding-results" aria-live="polite"></p>
+        </div>
+        <div class="coding-filters">
+          <div class="coding-control">
+            <label for="coding-filter">Platform</label>
+            <select id="coding-filter">
+              <option value="all">All platforms</option>
+            </select>
+          </div>
+          <div class="coding-control">
+            <label for="coding-search">Search problems</label>
+            <input id="coding-search" type="search" placeholder="Problem or topic" />
+          </div>
+        </div>
+      </div>
+      <div class="coding-table-scroll" id="coding-table-wrap">
+        <table class="coding-table">
+          <thead>
+            <tr>
+              <th scope="col">Problem</th>
+              <th scope="col">Platform</th>
+              <th scope="col">Rating</th>
+            </tr>
+          </thead>
+          <tbody id="coding-rows"></tbody>
+        </table>
+      </div>
+      <p id="coding-empty" class="coding-empty" hidden></p>
+      <div class="coding-pagination" id="coding-pagination" hidden>
+        <button type="button" id="coding-prev">Previous</button>
+        <span id="coding-page"></span>
+        <button type="button" id="coding-next">Next</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script defer src="{{ '/assets/js/competitive-programming.js' | relative_url }}"></script>
