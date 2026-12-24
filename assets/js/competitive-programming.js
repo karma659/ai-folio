@@ -214,6 +214,67 @@
     }
   }
 
+  function problemsByTopic() {
+    const links = new Map();
+    for (const platform of platforms) {
+      for (const { id, title, url } of platform.problems || []) {
+        if (title && /^https:\/\//i.test(url)) links.set(url, { id, title, platform: platform.id });
+      }
+    }
+    if (!links.size) return;
+
+    const toggle = byId("problems-toggle");
+    const section = byId("problems");
+    const topicList = byId("topic-list");
+    toggle.hidden = false;
+    let started = false;
+
+    toggle.addEventListener("click", async () => {
+      section.hidden = !section.hidden;
+      toggle.setAttribute("aria-expanded", String(!section.hidden));
+      if (section.hidden || started) return;
+      started = true;
+
+      let catalog = {};
+      try {
+        const response = await fetch(dashboard.dataset.topics);
+        if (!response.ok) throw new Error(`Topic catalog request failed: ${response.status}`);
+        catalog = await response.json();
+      } catch (error) {
+        console.warn(error);
+      }
+
+      const other = "Other topics";
+      const groups = new Map();
+      for (const [url, { id, platform, title }] of links) {
+        const topic = catalog?.[platform]?.[id] || other;
+        const prefix = `${id} · `;
+        const name = title.startsWith(prefix) ? title.slice(prefix.length) : title;
+        if (!groups.has(topic)) groups.set(topic, []);
+        groups.get(topic).push({ name, url });
+      }
+
+      const topics = Array.from(groups.keys())
+        .filter((topic) => topic !== other)
+        .sort();
+      if (groups.has(other)) topics.push(other);
+      for (const topic of topics) {
+        const group = element("div", "coding-topic");
+        const list = element("ul");
+        for (const { name, url } of groups.get(topic).sort((a, b) => a.name.localeCompare(b.name))) {
+          const item = element("li");
+          const link = element("a", "", name);
+          link.href = url;
+          item.append(link);
+          list.append(item);
+        }
+        group.append(element("h3", "", topic), list);
+        topicList.append(group);
+      }
+      byId("problem-status").hidden = true;
+    });
+  }
+
   async function init() {
     try {
       const response = await fetch(dashboard.dataset.source);
@@ -225,6 +286,7 @@
       byId("status").hidden = true;
       byId("content").hidden = false;
       contestRatings();
+      problemsByTopic();
     } catch (error) {
       console.error(error);
       byId("status").textContent = "Problem-solving data is temporarily unavailable. Please check back later.";

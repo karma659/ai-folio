@@ -11,7 +11,12 @@ chart:
 {% assign coding_version = site.time | date: '%s' %}
 <link rel="stylesheet" href="{{ '/assets/css/competitive-programming.css' | relative_url }}?v={{ coding_version }}" />
 
-<div class="coding-dashboard" id="coding-dashboard" data-source="{{ '/assets/data/competitive-programming.json' | relative_url }}">
+<div
+  class="coding-dashboard"
+  id="coding-dashboard"
+  data-source="{{ '/assets/data/competitive-programming.json' | relative_url }}"
+  data-topics="{{ '/assets/data/coding-problem-topics.json' | relative_url }}?v={{ coding_version }}"
+>
   <h1 class="sr-only">{{ page.title }}</h1>
   <noscript><p>JavaScript is required to display the problem-solving dashboard.</p></noscript>
   <p id="coding-status" class="coding-muted" role="status">Loading problem-solving statistics…</p>
@@ -45,8 +50,17 @@ chart:
         <p id="coding-rating-chart-error" class="coding-note" hidden>Interactive chart unavailable. Please try again later.</p>
       </div>
       <p id="coding-rating-empty" class="coding-note" hidden>No contest ratings are available to plot.</p>
+      <button class="coding-problems-toggle" id="coding-problems-toggle" type="button" aria-expanded="false" aria-controls="coding-problems" hidden>
+        Problems by topic
+      </button>
     </section>
   </div>
+
+  <section class="coding-panel coding-problems" id="coding-problems" aria-labelledby="coding-problems-heading" hidden>
+    <h2 id="coding-problems-heading">Problems by topic</h2>
+    <p id="coding-problem-status" class="coding-note" role="status">Loading problem links…</p>
+    <div id="coding-topic-list"></div>
+  </section>
 </div>
 
 <script defer src="{{ '/assets/js/competitive-programming.js' | relative_url }}?v={{ coding_version }}"></script>
