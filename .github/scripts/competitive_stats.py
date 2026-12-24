@@ -203,8 +203,12 @@ def manual(profile):
         return None
     if isinstance(count, bool) or not isinstance(count, int) or count < len(rows):
         raise ValueError(f"Invalid manual count for {profile['name']}")
-    has_history = len(rows) == count and all(row.get("solved_at") for row in rows)
-    return {"count": count, "problems": rows, "history": has_history, "status": "manual", "updated_at": profile.get("as_of")}
+    partial = bool(profile.get("partial"))
+    has_history = not partial and len(rows) == count and all(row.get("solved_at") for row in rows)
+    return {
+        "count": count, "problems": rows, "history": has_history, "partial": partial,
+        "scope": profile.get("scope"), "status": "manual", "updated_at": profile.get("as_of")
+    }
 
 
 ADAPTERS = {"codeforces": codeforces, "codechef": codechef, "uva": uva, "atcoder": atcoder, "leetcode": leetcode, "hackerrank": hackerrank}

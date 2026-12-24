@@ -50,22 +50,30 @@
     return node;
   }
 
+  const countLabel = (count, partial) => `${partial ? "≥" : ""}${number(count)}`;
+  const hasDatedSolves = (p) => (p.history || (p.partial && p.status === "manual")) && p.problems.some((row) => row.solved_at);
+  const sourceLabel = (p) => `${p.name}${p.partial ? " (partial)" : ""}`;
+
   function overview() {
     const reported = platforms.filter((p) => Number.isInteger(p.count));
     const total = reported.reduce((sum, p) => sum + p.count, 0);
     const positive = reported.filter((p) => p.count > 0).sort((a, b) => b.count - a.count);
-    byId("total").textContent = reported.length ? number(total) : "—";
-    byId("coverage").textContent = `Totals from ${reported.length} of ${platforms.length} platforms`;
+    const partial = reported.some((p) => p.partial);
+    byId("total").textContent = reported.length ? countLabel(total, partial) : "—";
+    byId("coverage").textContent = `Totals from ${reported.length} of ${platforms.length} platforms${partial ? " · includes verified minimums" : ""}`;
     const segments = byId("segments");
-    segments.setAttribute("aria-label", positive.map((p) => `${p.name}: ${number(p.count)} solved`).join(", ") || "No reported solves");
+    segments.setAttribute(
+      "aria-label",
+      positive.map((p) => `${p.name}: ${countLabel(p.count, p.partial)} solved`).join(", ") || "No reported solves"
+    );
     for (const p of positive) {
       const segment = element("span", "coding-segment");
       segment.style.setProperty("--judge-color", colors[p.id] || "#8da4b3");
       segment.style.flex = String(p.count);
-      segment.title = `${p.name}: ${number(p.count)}`;
+      segment.title = `${p.name}: ${countLabel(p.count, p.partial)}`;
       segments.append(segment);
       const item = element("li");
-      item.append(dot(p), element("span", "", `${p.name} · ${number(p.count)}`));
+      item.append(dot(p), element("span", "", `${p.name} · ${countLabel(p.count, p.partial)}`));
       byId("legend").append(item);
     }
     const updates = reported
@@ -82,8 +90,8 @@
       const name = element("h3", "coding-platform-name");
       name.append(dot(p), document.createTextNode(p.name));
       top.append(name, element("span", `coding-platform-status ${p.status}`, statuses[p.status] || ""));
-      const count = element("p", "coding-platform-number", Number.isInteger(p.count) ? number(p.count) : "—");
-      count.setAttribute("aria-label", `${Number.isInteger(p.count) ? number(p.count) : "Unknown"} problems solved`);
+      const count = element("p", "coding-platform-number", Number.isInteger(p.count) ? countLabel(p.count, p.partial) : "—");
+      count.setAttribute("aria-label", `${Number.isInteger(p.count) ? countLabel(p.count, p.partial) : "Unknown"} problems solved`);
       const handle = element("p", "coding-platform-handle");
       if (p.handle) handle.append(link(p.handle + (p.url ? " ↗" : ""), p.url));
       else handle.textContent = "Awaiting account";
@@ -114,9 +122,10 @@
     let points = [];
     let active = -1;
     let xPositions = [];
+    let partialTotal = false;
 
     function datedSolves(selected) {
-      const sources = selected.filter((p) => p.history && p.problems.some((row) => row.solved_at));
+      const sources = selected.filter(hasDatedSolves);
       const daily = new Map();
       for (const p of sources) {
         for (const row of p.problems) {
@@ -156,7 +165,7 @@
       const point = points[index];
       if (!point) return;
       const difference = point.count - points[0].count;
-      byId("trend-value").textContent = number(point.count);
+      byId("trend-value").textContent = countLabel(point.count, partialTotal);
       const change = byId("trend-change");
       change.textContent = points.length > 1 ? `${difference >= 0 ? "+" : "−"}${number(Math.abs(difference))} in range` : "";
       change.classList.toggle("negative", difference < 0);
@@ -261,6 +270,7 @@
       const selected = judge.value === "all" ? platforms : platforms.filter((p) => p.id === judge.value);
       const historical = metric.value === "solves";
       const { sources, values } = historical ? datedSolves(selected) : recordedTotals(selected);
+      partialTotal = !historical && sources.some((p) => p.partial);
       points = values;
       if (range.value !== "all" && values.length) {
         const cutoff = values.at(-1).time - Number(range.value) * day;
@@ -275,19 +285,22 @@
       byId("trend-description").textContent = historical
         ? "Cumulative distinct problems accepted over time"
         : "Solved counts observed during daily refreshes";
-      const names = sources.map((p) => p.name).join(", ");
+      const names = sources.map(sourceLabel).join(", ");
       byId("trend-source").textContent = historical
         ? sources.length
-          ? `Dated first acceptances from ${names}. Other platforms appear in recorded totals when their solved counts are available.`
+          ? `Dated acceptances from ${names}. Partial histories include confirmed records only. Other platforms appear in recorded totals when their solved counts are available.`
           : "This platform has no complete public acceptance history. Try recorded totals."
         : sources.length
           ? `Recorded totals from ${names}. The trend starts when each included platform has an observed count; latest known totals are carried forward between updates.`
           : "Awaiting a reported solved count.";
       if (!historical && points.length === 1) byId("trend-source").textContent += " The line will grow as new daily observations arrive.";
+      if (partialTotal) byId("trend-source").textContent += " These counts include verified minimums.";
       canvas.setAttribute(
         "aria-label",
         points.length
-          ? `${number(points.at(-1).count)} solved. ${byId("trend-description").textContent}. Use left and right arrow keys to explore observations.`
+          ? `${countLabel(points.at(-1).count, partialTotal)} solved. ${
+              byId("trend-description").textContent
+            }. Use left and right arrow keys to explore observations.`
           : "No observations"
       );
       draw();
@@ -323,7 +336,7 @@
   }
 
   function activity() {
-    const sources = platforms.filter((p) => p.history && p.problems.some((row) => row.solved_at));
+    const sources = platforms.filter(hasDatedSolves);
     const dated = sources.flatMap((p) => p.problems).filter((row) => row.solved_at);
     if (!dated.length) return;
     const counts = new Map();
@@ -338,7 +351,7 @@
     }
     yearControl.value = String(years[0]);
     const chart = byId("heatmap");
-    byId("activity-source").textContent = `Dated first acceptances from ${sources.map((p) => p.name).join(", ")}.`;
+    byId("activity-source").textContent = `Dated acceptances from ${sources.map(sourceLabel).join(", ")}.`;
 
     function draw() {
       const year = Number(yearControl.value);
@@ -418,9 +431,10 @@
     }
     const reported = selected.reduce((sum, p) => sum + (p.count || 0), 0);
     const listed = selected.reduce((sum, p) => sum + p.problems.length, 0);
+    const partial = selected.some((p) => p.partial);
     byId("results").textContent = query
       ? `${number(filtered.length)} matching records`
-      : `${number(listed)} listed ${listed < reported ? `of ${number(reported)} solved problems` : "problems"}`;
+      : `${number(listed)} listed ${listed < reported || partial ? `of ${countLabel(reported, partial)} solved problems` : "problems"}`;
     byId("table-wrap").hidden = !filtered.length;
     byId("empty").hidden = !!filtered.length;
     byId("empty").textContent = query

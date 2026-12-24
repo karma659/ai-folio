@@ -570,10 +570,26 @@
       "name": "UVa",
       "handle": "",
       "url": null,
-      "count": null,
-      "problems": [],
+      "count": 1,
+      "problems": [
+        {
+          "id": "272",
+          "title": "272 · TEX Quotes",
+          "url": "https://onlinejudge.org/external/2/272.pdf",
+          "solved_at": "2020-10-12"
+        }
+      ],
       "history": false,
-      "status": "unconfigured"
+      "partial": true,
+      "scope": "Confirmed acceptance email; full account total pending",
+      "status": "manual",
+      "updated_at": "2020-10-12",
+      "count_history": [
+        {
+          "date": "2020-10-12",
+          "count": 1
+        }
+      ]
     },
     {
       "id": "leetcode",

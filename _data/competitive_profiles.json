@@ -17,7 +17,18 @@
   {
     "id": "uva",
     "name": "UVa",
-    "handle": ""
+    "handle": "",
+    "partial": true,
+    "scope": "Confirmed acceptance email; full account total pending",
+    "as_of": "2020-10-12",
+    "problems": [
+      {
+        "id": "272",
+        "title": "272 · TEX Quotes",
+        "url": "https://onlinejudge.org/external/2/272.pdf",
+        "solved_at": "2020-10-12"
+      }
+    ]
   },
   {
     "id": "leetcode",
