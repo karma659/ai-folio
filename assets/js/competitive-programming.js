@@ -96,9 +96,12 @@
     if (!platformSeries.length) return;
     const codeChef = platformSeries.find((entry) => entry.platform.id === "codechef");
     const formats = codeChef ? codeChefFormats(codeChef) : [];
+    const chartEnd = Date.UTC(2024, 0, 1) - 1;
     const series = platformSeries
       .filter((entry) => entry.platform.id !== "hackerrank")
-      .flatMap((entry) => (entry === codeChef && formats.length ? formats : [entry]));
+      .flatMap((entry) => (entry === codeChef && formats.length ? formats : [entry]))
+      .map((entry) => ({ ...entry, points: entry.points.filter((point) => Date.parse(point.date) <= chartEnd) }))
+      .filter((entry) => entry.points.length);
     const container = byId("rating-chart");
     const legend = byId("chart-legend");
     let chart;
@@ -167,6 +170,7 @@
         },
         xAxis: {
           type: "time",
+          max: chartEnd,
           axisLabel: { color: foreground, hideOverlap: true },
           axisLine: { lineStyle: { color: border } },
           splitLine: { show: false },
@@ -217,6 +221,7 @@
   function problemsByTopic() {
     const links = new Map();
     for (const platform of platforms) {
+      if (platform.id === "geeksforgeeks") continue;
       for (const { id, title, url } of platform.problems || []) {
         if (title && /^https:\/\//i.test(url)) links.set(url, { id, title, platform: platform.id });
       }
