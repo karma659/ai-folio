@@ -220,13 +220,14 @@
 
   function problemsByTopic() {
     const links = new Map();
-    for (const platform of platforms) {
-      if (platform.id === "geeksforgeeks") continue;
-      for (const { id, title, url } of platform.problems || []) {
-        if (title && /^https:\/\//i.test(url)) links.set(url, { id, title, platform: platform.id });
+    const judges = platforms.filter(({ id }) => id !== "geeksforgeeks");
+    function addLinks(platform, problems) {
+      for (const { id, title, url, topic } of problems) {
+        if (title && /^https:\/\//i.test(url)) links.set(`${platform}:${id}`, { id, title, url, topic, platform });
       }
     }
-    if (!links.size) return;
+    for (const { id, problems } of judges) addLinks(id, problems || []);
+    if (!links.size && !judges.some(({ id, handle }) => handle && (id === "codechef" || id === "leetcode"))) return;
 
     const toggle = byId("problems-toggle");
     const section = byId("problems");
@@ -249,10 +250,19 @@
         console.warn(error);
       }
 
+      for (const { id, handle } of judges) {
+        const verified = catalog?.verified?.[id];
+        if (verified?.handle === handle && Array.isArray(verified?.problems)) addLinks(id, verified.problems);
+      }
+      if (!links.size) {
+        byId("problem-status").textContent = "No linked problems are available.";
+        return;
+      }
+
       const other = "Other topics";
       const groups = new Map();
-      for (const [url, { id, platform, title }] of links) {
-        const topic = catalog?.[platform]?.[id] || other;
+      for (const { id, platform, title, url, topic: verifiedTopic } of links.values()) {
+        const topic = verifiedTopic || catalog?.[platform]?.[id] || other;
         const prefix = `${id} · `;
         const name = title.startsWith(prefix) ? title.slice(prefix.length) : title;
         if (!groups.has(topic)) groups.set(topic, []);
